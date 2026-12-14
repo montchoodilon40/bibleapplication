@@ -11,6 +11,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,7 +36,20 @@ fun BibleReadingScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(text = stringResource(R.string.reading_screen_title)) }
+                title = {
+                    val firstVerse = verses.firstOrNull()
+                    Text(
+                        text = if (firstVerse == null) {
+                            stringResource(R.string.reading_screen_title)
+                        } else {
+                            stringResource(
+                                R.string.reading_title_format,
+                                firstVerse.bookName,
+                                firstVerse.reference.substringBefore(':')
+                            )
+                        }
+                    )
+                }
             )
         }
     ) { innerPadding ->
@@ -62,9 +76,10 @@ fun BibleReadingScreen(
 @Preview(showBackground = true)
 @Composable
 private fun BibleReadingScreenPreview() {
+    val verses = LocalContext.current.sampleVerses()
     BibleapplicationTheme {
         BibleReadingScreen(
-            verses = sampleVerses,
+            verses = verses,
             bookmarkedIds = emptySet(),
             onBookmarkClick = {},
             onShareClick = {},

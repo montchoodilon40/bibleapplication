@@ -10,8 +10,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.bibleapplication.model.Verse
@@ -37,12 +37,12 @@ fun VerseCard(
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
                 VerseHeaderMolecule(
-                    book = stringResource(verse.bookResId),
-                    reference = stringResource(verse.referenceResId),
-                    translation = stringResource(verse.translationResId)
+                    book = verse.bookName,
+                    reference = verse.reference,
+                    translation = verse.translation
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                VerseBodyText(text = stringResource(verse.textResId))
+                VerseBodyText(text = verse.text)
                 Spacer(modifier = Modifier.height(12.dp))
                 VerseActionsRow(
                     isBookmarked = isBookmarked,
@@ -58,9 +58,10 @@ fun VerseCard(
 @Preview(showBackground = true)
 @Composable
 private fun VerseCardPreview() {
+    val verse = LocalContext.current.sampleVerses().first()
     BibleapplicationTheme {
         VerseCard(
-            verse = sampleVerses.first(),
+            verse = verse,
             isBookmarked = false,
             onBookmarkClick = {},
             onShareClick = {},

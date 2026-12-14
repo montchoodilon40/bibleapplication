@@ -9,13 +9,8 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import com.example.bibleapplication.model.Verse
-import com.example.bibleapplication.model.sampleVerses
-import com.example.bibleapplication.ui.screens.BibleReadingScreen
+import com.example.bibleapplication.ui.screens.ReadingRoute
 import com.example.bibleapplication.ui.theme.BibleapplicationTheme
 
 class MainActivity : ComponentActivity() {
@@ -24,14 +19,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             BibleapplicationTheme {
-                var bookmarkedIds by rememberSaveable { mutableStateOf(setOf<Int>()) }
-
-                BibleReadingScreen(
-                    verses = sampleVerses,
-                    bookmarkedIds = bookmarkedIds,
-                    onBookmarkClick = { verse ->
-                        bookmarkedIds = bookmarkedIds.toggle(verse.id)
-                    },
+                ReadingRoute(
                     onShareClick = ::shareVerse,
                     onCopyClick = ::copyVerse
                 )
@@ -50,14 +38,11 @@ class MainActivity : ComponentActivity() {
     private fun copyVerse(verse: Verse) {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(
-            ClipData.newPlainText(getString(verse.referenceResId), verseContent(verse))
+            ClipData.newPlainText(verse.reference, verseContent(verse))
         )
         Toast.makeText(this, R.string.copy_confirmation, Toast.LENGTH_SHORT).show()
     }
 
     private fun verseContent(verse: Verse): String =
-        "${getString(verse.bookResId)} ${getString(verse.referenceResId)} : ${getString(verse.textResId)}"
+        "${verse.bookName} ${verse.reference} : ${verse.text}"
 }
-
-private fun Set<Int>.toggle(id: Int): Set<Int> =
-    if (id in this) this - id else this + id

@@ -1,6 +1,10 @@
 <resources>
     <string name="app_name">Bible App</string>
     <string name="reading_screen_title">Bible App</string>
+    <string name="reading_title_format">%1$s %2$s</string>
+    <string name="reading_error_message">Impossible de charger ce chapitre.</string>
+    <string name="retry">Réessayer</string>
+    <string name="translation_lsg_1910">Louis Segond 1910</string>
     <string name="action_favorite">Favori</string>
     <string name="action_share">Partager</string>
     <string name="action_copy">Copier</string>

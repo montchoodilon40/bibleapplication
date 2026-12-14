@@ -1,0 +1,140 @@
+package com.example.bibleapplication.ui.viewmodel
+
+import com.example.bibleapplication.R
+import com.example.bibleapplication.data.local.BookEntity
+import com.example.bibleapplication.data.repository.BibleRepository
+import com.example.bibleapplication.model.Verse
+import com.example.bibleapplication.ui.state.ReadingUiState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ReadingViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    @Test
+    fun loadChapterEmitsLoadingThenSuccess() = runTest {
+        val repository = FakeBibleRepository()
+        val viewModel = ReadingViewModel(repository)
+
+        advanceUntilIdle()
+        assertEquals(ReadingUiState.Loading, viewModel.uiState.value)
+
+        repository.chapterVerses.emit(listOf(TEST_VERSE))
+        advanceUntilIdle()
+
+        assertEquals(
+            ReadingUiState.Success(
+                bookName = "Genèse",
+                chapter = 1,
+                verses = listOf(TEST_VERSE)
+            ),
+            viewModel.uiState.value
+        )
+        assertEquals("GEN", repository.requestedBookId)
+        assertEquals(1, repository.requestedChapter)
+    }
+
+    @Test
+    fun loadChapterEmitsErrorWhenRepositoryFails() = runTest {
+        val repository = FakeBibleRepository().apply { failChapterLoad = true }
+        val viewModel = ReadingViewModel(repository)
+
+        advanceUntilIdle()
+
+        assertEquals(
+            ReadingUiState.Error(R.string.reading_error_message),
+            viewModel.uiState.value
+        )
+    }
+
+    @Test
+    fun toggleBookmarkAddsAndRemovesVerseId() = runTest {
+        val viewModel = ReadingViewModel(FakeBibleRepository())
+        advanceUntilIdle()
+
+        viewModel.toggleBookmark(TEST_VERSE.id)
+        assertTrue(TEST_VERSE.id in viewModel.bookmarkedIds.value)
+
+        viewModel.toggleBookmark(TEST_VERSE.id)
+        assertTrue(TEST_VERSE.id !in viewModel.bookmarkedIds.value)
+    }
+
+    private class FakeBibleRepository : BibleRepository {
+        val chapterVerses = MutableSharedFlow<List<Verse>>(replay = 1)
+        var failChapterLoad = false
+        var requestedBookId: String? = null
+        var requestedChapter: Int? = null
+
+        override fun getBooks(): Flow<List<BookEntity>> = flowOf(
+            listOf(
+                BookEntity(
+                    id = "GEN",
+                    name = "Genèse",
+                    testament = "AT",
+                    position = 1,
+                    chapterCount = 50
+                )
+            )
+        )
+
+        override fun getBooksByTestament(testament: String): Flow<List<BookEntity>> =
+            getBooks()
+
+        override suspend fun getChapterCount(bookId: String): Int? = 50
+
+        override fun getVersesByChapter(bookId: String, chapter: Int): Flow<List<Verse>> {
+            requestedBookId = bookId
+            requestedChapter = chapter
+            return if (failChapterLoad) {
+                flow { throw IllegalStateException("Test repository failure") }
+            } else {
+                chapterVerses
+            }
+        }
+
+        override fun searchVerses(query: String): Flow<List<Verse>> = flowOf(emptyList())
+
+        override suspend fun getVerse(bookId: String, chapter: Int, verse: Int): Verse? = null
+    }
+
+    class MainDispatcherRule(
+        private val dispatcher: TestDispatcher = StandardTestDispatcher()
+    ) : TestWatcher() {
+        override fun starting(description: Description) {
+            Dispatchers.setMain(dispatcher)
+        }
+
+        override fun finished(description: Description) {
+            Dispatchers.resetMain()
+        }
+
+    }
+
+    private companion object {
+        val TEST_VERSE = Verse(
+            id = 101,
+            bookName = "Genèse",
+            reference = "1:1",
+            text = "Au commencement",
+            translation = "Louis Segond 1910"
+        )
+    }
+}
