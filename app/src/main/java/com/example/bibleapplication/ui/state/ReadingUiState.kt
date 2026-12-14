@@ -2,6 +2,7 @@ package com.example.bibleapplication.ui.state
 
 import androidx.annotation.StringRes
 import com.example.bibleapplication.model.Verse
+import com.example.bibleapplication.ui.navigation.ChapterRef
 
 sealed interface ReadingUiState {
     data object Loading : ReadingUiState
@@ -9,7 +10,11 @@ sealed interface ReadingUiState {
     data class Success(
         val bookName: String,
         val chapter: Int,
-        val verses: List<Verse>
+        val verses: List<Verse>,
+        val previous: ChapterRef? = null,
+        val previousBookName: String? = null,
+        val next: ChapterRef? = null,
+        val nextBookName: String? = null
     ) : ReadingUiState
 
     data class Error(

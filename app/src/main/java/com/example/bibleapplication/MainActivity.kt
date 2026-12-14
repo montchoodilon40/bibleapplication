@@ -10,7 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.bibleapplication.model.Verse
-import com.example.bibleapplication.ui.screens.ReadingRoute
+import com.example.bibleapplication.ui.navigation.BibleNavHost
 import com.example.bibleapplication.ui.theme.BibleapplicationTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             BibleapplicationTheme {
-                ReadingRoute(
+                BibleNavHost(
                     onShareClick = ::shareVerse,
                     onCopyClick = ::copyVerse
                 )

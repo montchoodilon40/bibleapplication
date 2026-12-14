@@ -4,13 +4,16 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.junit.Assert.assertEquals
 
 @RunWith(AndroidJUnit4::class)
 class MainActivityLaunchTest {
@@ -18,25 +21,66 @@ class MainActivityLaunchTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun launchShowsGenesisChapterOne() {
-        val repository = (composeRule.activity.application as BibleApplication)
-            .appContainer.bibleRepository
-        val chapterVerses = runBlocking {
-            repository.getVersesByChapter("GEN", 1).first()
-        }
-        assertEquals(31, chapterVerses.size)
-        val firstVerse = chapterVerses.first()
-        val expectedTitle = composeRule.activity.getString(
-            R.string.reading_title_format,
-            firstVerse.bookName,
-            "1"
-        )
+    fun navigationBooksPsalmsChapter23() {
+        composeRule.onNodeWithText(
+            composeRule.activity.getString(R.string.books_title)
+        ).assertIsDisplayed()
+
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Psaumes"))
+        composeRule.onNodeWithText("Psaumes").performClick()
 
         composeRule.waitUntil(10_000) {
-            composeRule.onAllNodesWithText(expectedTitle).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Psaumes").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText(expectedTitle).assertIsDisplayed()
-        composeRule.onNodeWithText(firstVerse.reference).assertIsDisplayed()
-        composeRule.onNodeWithText(firstVerse.text).assertIsDisplayed()
+        composeRule.onNodeWithText("23").performClick()
+
+        val verseText = runBlocking {
+            (composeRule.activity.application as BibleApplication)
+                .appContainer.bibleRepository
+                .getVersesByChapter("PSA", 23).first()
+                .first().text
+        }
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithText(verseText).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(verseText).assertIsDisplayed()
+    }
+
+    @Test
+    fun navigationGenesis50ThenNextShowsExodusOne() {
+        composeRule.onNodeWithText(
+            composeRule.activity.getString(R.string.books_title)
+        ).assertIsDisplayed()
+
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Genèse"))
+        composeRule.onNodeWithText("Genèse").performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithText("50").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("50").performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithText("Exode").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(
+            composeRule.activity.getString(
+                R.string.chapter_navigation_label,
+                "Exode",
+                1
+            )
+        ).performClick()
+
+        val exodusTitle = composeRule.activity.getString(
+            R.string.reading_title_format,
+            "Exode",
+            "1"
+        )
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithText(exodusTitle).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(exodusTitle).assertIsDisplayed()
     }
 }

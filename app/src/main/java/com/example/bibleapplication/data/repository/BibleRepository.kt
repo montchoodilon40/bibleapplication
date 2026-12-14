@@ -9,6 +9,10 @@ interface BibleRepository {
 
     fun getBooksByTestament(testament: String): Flow<List<BookEntity>>
 
+    suspend fun getBook(bookPosition: Int): BookEntity?
+
+    suspend fun getChapterCountsByPosition(): Map<Int, Int>
+
     suspend fun getChapterCount(bookId: String): Int?
 
     fun getVersesByChapter(bookId: String, chapter: Int): Flow<List<Verse>>

@@ -18,6 +18,12 @@ interface BibleDao {
     @Query("SELECT * FROM books WHERE id = :bookId LIMIT 1")
     suspend fun getBook(bookId: String): BookEntity?
 
+    @Query("SELECT * FROM books WHERE position = :bookPosition LIMIT 1")
+    suspend fun getBookByPosition(bookPosition: Int): BookEntity?
+
+    @Query("SELECT position, chapterCount FROM books ORDER BY position")
+    suspend fun getChapterCountsByPosition(): List<BookChapterCount>
+
     @Query(
         "SELECT * FROM verses " +
             "WHERE bookId = :bookId AND chapter = :chapter ORDER BY verse"

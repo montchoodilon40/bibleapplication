@@ -1,14 +1,17 @@
 package com.example.bibleapplication.ui.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import com.example.bibleapplication.R
 import com.example.bibleapplication.data.local.BookEntity
 import com.example.bibleapplication.data.repository.BibleRepository
 import com.example.bibleapplication.model.Verse
 import com.example.bibleapplication.ui.state.ReadingUiState
+import com.example.bibleapplication.ui.navigation.ChapterRef
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -19,6 +22,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TestWatcher
@@ -32,7 +36,7 @@ class ReadingViewModelTest {
     @Test
     fun loadChapterEmitsLoadingThenSuccess() = runTest {
         val repository = FakeBibleRepository()
-        val viewModel = ReadingViewModel(repository)
+        val viewModel = ReadingViewModel(savedStateHandle(), repository)
 
         advanceUntilIdle()
         assertEquals(ReadingUiState.Loading, viewModel.uiState.value)
@@ -44,7 +48,9 @@ class ReadingViewModelTest {
             ReadingUiState.Success(
                 bookName = "Genèse",
                 chapter = 1,
-                verses = listOf(TEST_VERSE)
+                verses = listOf(TEST_VERSE),
+                next = ChapterRef(1, 2),
+                nextBookName = "Genèse"
             ),
             viewModel.uiState.value
         )
@@ -55,7 +61,7 @@ class ReadingViewModelTest {
     @Test
     fun loadChapterEmitsErrorWhenRepositoryFails() = runTest {
         val repository = FakeBibleRepository().apply { failChapterLoad = true }
-        val viewModel = ReadingViewModel(repository)
+        val viewModel = ReadingViewModel(savedStateHandle(), repository)
 
         advanceUntilIdle()
 
@@ -67,7 +73,7 @@ class ReadingViewModelTest {
 
     @Test
     fun toggleBookmarkAddsAndRemovesVerseId() = runTest {
-        val viewModel = ReadingViewModel(FakeBibleRepository())
+        val viewModel = ReadingViewModel(savedStateHandle(), FakeBibleRepository())
         advanceUntilIdle()
 
         viewModel.toggleBookmark(TEST_VERSE.id)
@@ -75,6 +81,95 @@ class ReadingViewModelTest {
 
         viewModel.toggleBookmark(TEST_VERSE.id)
         assertTrue(TEST_VERSE.id !in viewModel.bookmarkedIds.value)
+    }
+
+    @Test
+    fun genesisFiftyNextUpdatesStateAndSavedStateHandleToExodusOne() = runTest {
+        val handle = SavedStateHandle(mapOf("bookId" to 1, "chapter" to 50))
+        val repository = FakeBibleRepository()
+        val viewModel = ReadingViewModel(handle, repository)
+        advanceUntilIdle()
+        repository.chapterVerses.emit(listOf(TEST_VERSE.copy(
+            bookName = "Genèse",
+            reference = "50:1"
+        )))
+        advanceUntilIdle()
+
+        viewModel.onNextClick()
+        advanceUntilIdle()
+        repository.chapterVerses.emit(listOf(TEST_VERSE.copy(
+            bookName = "Exode",
+            reference = "1:1"
+        )))
+        advanceUntilIdle()
+
+        assertEquals(2, handle["bookId"])
+        assertEquals(1, handle["chapter"])
+        assertEquals(
+            "Exode",
+            (viewModel.uiState.value as ReadingUiState.Success).bookName
+        )
+    }
+
+    @Test
+    fun exodusOnePreviousUpdatesStateToGenesisFifty() = runTest {
+        val handle = SavedStateHandle(mapOf("bookId" to 2, "chapter" to 1))
+        val repository = FakeBibleRepository()
+        val viewModel = ReadingViewModel(handle, repository)
+        advanceUntilIdle()
+        repository.chapterVerses.emit(listOf(TEST_VERSE.copy(bookName = "Exode", reference = "1:1")))
+        advanceUntilIdle()
+
+        viewModel.onPreviousClick()
+        advanceUntilIdle()
+        repository.chapterVerses.emit(listOf(TEST_VERSE.copy(bookName = "Genèse", reference = "50:1")))
+        advanceUntilIdle()
+
+        assertEquals(1, handle["bookId"])
+        assertEquals(50, handle["chapter"])
+    }
+
+    @Test
+    fun genesisOneAndRevelationTwentyTwoHaveBoundaryNeighbors() = runTest {
+        val genesisHandle = SavedStateHandle(mapOf("bookId" to 1, "chapter" to 1))
+        val genesisRepository = FakeBibleRepository()
+        val genesis = ReadingViewModel(genesisHandle, genesisRepository)
+        advanceUntilIdle()
+        genesisRepository.chapterVerses.emit(listOf(TEST_VERSE.copy(reference = "1:1")))
+        advanceUntilIdle()
+        assertNull((genesis.uiState.value as ReadingUiState.Success).previous)
+
+        val apocalypseHandle = SavedStateHandle(mapOf("bookId" to 66, "chapter" to 22))
+        val apocalypseRepository = FakeBibleRepository()
+        val apocalypse = ReadingViewModel(apocalypseHandle, apocalypseRepository)
+        advanceUntilIdle()
+        apocalypseRepository.chapterVerses.emit(listOf(TEST_VERSE.copy(
+            bookName = "Apocalypse",
+            reference = "22:1"
+        )))
+        advanceUntilIdle()
+        assertNull((apocalypse.uiState.value as ReadingUiState.Success).next)
+    }
+
+    @Test
+    fun rapidNextClicksKeepFinalChapterInStateAndSavedStateHandle() = runTest {
+        val handle = SavedStateHandle(mapOf("bookId" to 1, "chapter" to 1))
+        val repository = FakeBibleRepository()
+        val viewModel = ReadingViewModel(handle, repository)
+        advanceUntilIdle()
+
+        viewModel.onNextClick()
+        viewModel.onNextClick()
+        advanceUntilIdle()
+        repository.chapterVerses.emit(listOf(TEST_VERSE.copy(
+            bookName = "Genèse",
+            reference = "3:1"
+        )))
+        advanceUntilIdle()
+
+        assertEquals(1, handle["bookId"])
+        assertEquals(3, handle["chapter"])
+        assertEquals(3, (viewModel.uiState.value as ReadingUiState.Success).chapter)
     }
 
     private class FakeBibleRepository : BibleRepository {
@@ -91,12 +186,32 @@ class ReadingViewModelTest {
                     testament = "AT",
                     position = 1,
                     chapterCount = 50
+                ),
+                BookEntity(
+                    id = "EXO",
+                    name = "Exode",
+                    testament = "AT",
+                    position = 2,
+                    chapterCount = 40
+                ),
+                BookEntity(
+                    id = "REV",
+                    name = "Apocalypse",
+                    testament = "NT",
+                    position = 66,
+                    chapterCount = 22
                 )
             )
         )
 
         override fun getBooksByTestament(testament: String): Flow<List<BookEntity>> =
             getBooks()
+
+        override suspend fun getChapterCountsByPosition(): Map<Int, Int> =
+            mapOf(1 to 50, 2 to 40, 66 to 22)
+
+        override suspend fun getBook(bookPosition: Int): BookEntity? =
+            getBooks().first().firstOrNull { it.position == bookPosition }
 
         override suspend fun getChapterCount(bookId: String): Int? = 50
 
@@ -129,6 +244,10 @@ class ReadingViewModelTest {
     }
 
     private companion object {
+        fun savedStateHandle() = SavedStateHandle(
+            mapOf("bookId" to 1, "chapter" to 1)
+        )
+
         val TEST_VERSE = Verse(
             id = 101,
             bookName = "Genèse",

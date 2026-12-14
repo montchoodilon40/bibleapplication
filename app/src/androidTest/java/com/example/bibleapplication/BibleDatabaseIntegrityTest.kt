@@ -25,6 +25,7 @@ class BibleDatabaseIntegrityTest {
         try {
             val dao = database.bibleDao()
             val books = dao.getBooks().first()
+            val bookPositions = books.associate { it.id to it.position }
             val readableDatabase = database.openHelper.readableDatabase
             val verseCount = readableDatabase.query(
                 "SELECT COUNT(*) FROM verses"
@@ -143,6 +144,14 @@ class BibleDatabaseIntegrityTest {
             Log.i(TAG, summary)
 
             assertEquals(66, books.size)
+            assertEquals((1..66).toList(), books.map { it.position }.sorted())
+            assertEquals(66, books.map { it.position }.distinct().size)
+            assertEquals(
+                mapOf("GEN" to 1, "PSA" to 19, "MAL" to 39, "MAT" to 40, "REV" to 66),
+                mapOf("GEN" to bookPositions["GEN"], "PSA" to bookPositions["PSA"],
+                    "MAL" to bookPositions["MAL"], "MAT" to bookPositions["MAT"],
+                    "REV" to bookPositions["REV"])
+            )
             assertEquals(39, oldTestamentCount)
             assertEquals(27, newTestamentCount)
             assertTrue(books.all { it.testament == "AT" || it.testament == "NT" })

@@ -1,6 +1,7 @@
 package com.example.bibleapplication.data.repository
 
 import com.example.bibleapplication.data.local.BibleDao
+import com.example.bibleapplication.data.local.BookChapterCount
 import com.example.bibleapplication.data.local.BookEntity
 import com.example.bibleapplication.data.local.VerseEntity
 import com.example.bibleapplication.model.Verse
@@ -15,6 +16,12 @@ class BibleRepositoryImpl(
 
     override fun getBooksByTestament(testament: String): Flow<List<BookEntity>> =
         bibleDao.getBooksByTestament(testament)
+
+    override suspend fun getBook(bookPosition: Int): BookEntity? =
+        bibleDao.getBookByPosition(bookPosition)
+
+    override suspend fun getChapterCountsByPosition(): Map<Int, Int> =
+        bibleDao.getChapterCountsByPosition().associate { it.bookPosition to it.chapterCount }
 
     override suspend fun getChapterCount(bookId: String): Int? =
         bibleDao.getChapterCount(bookId)

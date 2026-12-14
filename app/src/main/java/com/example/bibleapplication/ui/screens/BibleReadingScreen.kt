@@ -6,8 +6,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +26,8 @@ import com.example.bibleapplication.R
 import com.example.bibleapplication.model.Verse
 import com.example.bibleapplication.model.sampleVerses
 import com.example.bibleapplication.ui.components.VerseCard
+import com.example.bibleapplication.ui.molecules.ChapterNavigationBar
+import com.example.bibleapplication.ui.navigation.ChapterRef
 import com.example.bibleapplication.ui.theme.BibleapplicationTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -27,11 +35,22 @@ import com.example.bibleapplication.ui.theme.BibleapplicationTheme
 fun BibleReadingScreen(
     verses: List<Verse>,
     bookmarkedIds: Set<Int>,
+    onBackClick: () -> Unit,
     onBookmarkClick: (Verse) -> Unit,
     onShareClick: (Verse) -> Unit,
     onCopyClick: (Verse) -> Unit,
+    previous: ChapterRef?,
+    previousBookName: String?,
+    next: ChapterRef?,
+    nextBookName: String?,
+    onPreviousClick: () -> Unit,
+    onNextClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val listState = rememberLazyListState()
+    LaunchedEffect(verses) {
+        listState.animateScrollToItem(0)
+    }
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -49,11 +68,30 @@ fun BibleReadingScreen(
                             )
                         }
                     )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.navigate_back)
+                        )
+                    }
                 }
+            )
+        },
+        bottomBar = {
+            ChapterNavigationBar(
+                previous = previous,
+                previousBookName = previousBookName,
+                next = next,
+                nextBookName = nextBookName,
+                onPreviousClick = onPreviousClick,
+                onNextClick = onNextClick
             )
         }
     ) { innerPadding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
@@ -81,9 +119,16 @@ private fun BibleReadingScreenPreview() {
         BibleReadingScreen(
             verses = verses,
             bookmarkedIds = emptySet(),
+            onBackClick = {},
             onBookmarkClick = {},
             onShareClick = {},
-            onCopyClick = {}
+            onCopyClick = {},
+            previous = null,
+            previousBookName = null,
+            next = ChapterRef(1, 2),
+            nextBookName = "Genèse",
+            onPreviousClick = {},
+            onNextClick = {}
         )
     }
 }

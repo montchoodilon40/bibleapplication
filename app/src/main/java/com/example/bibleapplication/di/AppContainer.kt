@@ -5,6 +5,8 @@ import com.example.bibleapplication.R
 import com.example.bibleapplication.data.local.BibleDatabase
 import com.example.bibleapplication.data.repository.BibleRepository
 import com.example.bibleapplication.data.repository.BibleRepositoryImpl
+import com.example.bibleapplication.ui.viewmodel.BooksViewModelFactory
+import com.example.bibleapplication.ui.viewmodel.ChaptersViewModelFactory
 import com.example.bibleapplication.ui.viewmodel.ReadingViewModelFactory
 
 class AppContainer(context: Context) {
@@ -15,5 +17,11 @@ class AppContainer(context: Context) {
     )
     val readingViewModelFactory: ReadingViewModelFactory by lazy {
         ReadingViewModelFactory(bibleRepository)
+    }
+    val booksViewModelFactory: BooksViewModelFactory by lazy {
+        BooksViewModelFactory(bibleRepository)
+    }
+    val chaptersViewModelFactory: ChaptersViewModelFactory by lazy {
+        ChaptersViewModelFactory(bibleRepository)
     }
 }

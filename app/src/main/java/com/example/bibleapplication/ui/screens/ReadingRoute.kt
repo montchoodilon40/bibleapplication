@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import com.example.bibleapplication.BibleApplication
 import com.example.bibleapplication.model.Verse
 import com.example.bibleapplication.ui.components.ReadingFeedbackContent
@@ -13,13 +14,17 @@ import com.example.bibleapplication.ui.viewmodel.ReadingViewModel
 
 @Composable
 fun ReadingRoute(
+    backStackEntry: NavBackStackEntry,
+    onBackClick: () -> Unit,
     onShareClick: (Verse) -> Unit,
     onCopyClick: (Verse) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val application = LocalContext.current.applicationContext as BibleApplication
     val readingViewModel: ReadingViewModel = viewModel(
-        factory = application.appContainer.readingViewModelFactory
+        viewModelStoreOwner = backStackEntry,
+        factory = application.appContainer.readingViewModelFactory,
+        extras = backStackEntry.defaultViewModelCreationExtras
     )
     val uiState = readingViewModel.uiState.collectAsStateWithLifecycle().value
     val bookmarkedIds = readingViewModel.bookmarkedIds.collectAsStateWithLifecycle().value
@@ -28,19 +33,23 @@ fun ReadingRoute(
         ReadingUiState.Loading,
         is ReadingUiState.Error -> ReadingFeedbackContent(
             state = uiState,
-            onRetry = { readingViewModel.loadChapter(DEFAULT_BOOK_ID, DEFAULT_CHAPTER) },
+            onRetry = readingViewModel::reloadChapter,
             modifier = modifier
         )
         is ReadingUiState.Success -> BibleReadingScreen(
             verses = uiState.verses,
             bookmarkedIds = bookmarkedIds,
+            onBackClick = onBackClick,
             onBookmarkClick = { verse -> readingViewModel.toggleBookmark(verse.id) },
             onShareClick = onShareClick,
             onCopyClick = onCopyClick,
+            previous = uiState.previous,
+            previousBookName = uiState.previousBookName,
+            next = uiState.next,
+            nextBookName = uiState.nextBookName,
+            onPreviousClick = readingViewModel::onPreviousClick,
+            onNextClick = readingViewModel::onNextClick,
             modifier = modifier
         )
     }
 }
-
-private const val DEFAULT_BOOK_ID = 1
-private const val DEFAULT_CHAPTER = 1

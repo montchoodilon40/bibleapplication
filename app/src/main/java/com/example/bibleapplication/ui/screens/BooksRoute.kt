@@ -1,0 +1,56 @@
+package com.example.bibleapplication.ui.screens
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.bibleapplication.BibleApplication
+import com.example.bibleapplication.ui.components.ReadingFeedbackContent
+import com.example.bibleapplication.ui.state.BooksUiState
+import com.example.bibleapplication.ui.state.ReadingUiState
+import com.example.bibleapplication.ui.viewmodel.BooksViewModel
+
+@Composable
+fun BooksRoute(
+    onBookClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val application = LocalContext.current.applicationContext as BibleApplication
+    val booksViewModel: BooksViewModel = viewModel(
+        factory = application.appContainer.booksViewModelFactory
+    )
+    val uiState by booksViewModel.uiState.collectAsStateWithLifecycle()
+    var selectedTestament by rememberSaveable { mutableIntStateOf(0) }
+
+    val currentState = uiState
+    when (currentState) {
+        BooksUiState.Loading -> ReadingFeedbackContent(
+            state = ReadingUiState.Loading,
+            onRetry = {},
+            modifier = modifier
+        )
+        is BooksUiState.Error -> ReadingFeedbackContent(
+            state = ReadingUiState.Error(currentState.messageResId),
+            onRetry = booksViewModel::loadBooks,
+            modifier = modifier
+        )
+        is BooksUiState.Success -> BooksScreen(
+            books = if (selectedTestament == OLD_TESTAMENT_INDEX) {
+                currentState.oldTestament
+            } else {
+                currentState.newTestament
+            },
+            selectedTestament = selectedTestament,
+            onTestamentSelected = { selectedTestament = it },
+            onBookClick = onBookClick,
+            modifier = modifier
+        )
+    }
+}
+
+private const val OLD_TESTAMENT_INDEX = 0

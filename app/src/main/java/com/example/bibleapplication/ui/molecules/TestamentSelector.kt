@@ -1,0 +1,37 @@
+package com.example.bibleapplication.ui.molecules
+
+import androidx.compose.material3.Tab
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.bibleapplication.R
+import com.example.bibleapplication.ui.theme.BibleapplicationTheme
+
+@Composable
+fun TestamentSelector(
+    selectedIndex: Int,
+    onSelectionChanged: (Int) -> Unit
+) {
+    PrimaryTabRow(selectedTabIndex = selectedIndex) {
+        listOf(
+            R.string.old_testament,
+            R.string.new_testament
+        ).forEachIndexed { index, labelResId ->
+            Tab(
+                selected = selectedIndex == index,
+                onClick = { onSelectionChanged(index) },
+                text = { Text(text = stringResource(labelResId)) }
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TestamentSelectorPreview() {
+    BibleapplicationTheme {
+        TestamentSelector(selectedIndex = 0, onSelectionChanged = {})
+    }
+}
