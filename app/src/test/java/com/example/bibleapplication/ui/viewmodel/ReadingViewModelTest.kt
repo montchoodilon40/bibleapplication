@@ -5,6 +5,7 @@ import com.example.bibleapplication.R
 import com.example.bibleapplication.data.local.BookEntity
 import com.example.bibleapplication.data.repository.BibleRepository
 import com.example.bibleapplication.model.Verse
+import com.example.bibleapplication.model.SearchResult
 import com.example.bibleapplication.ui.state.ReadingUiState
 import com.example.bibleapplication.ui.navigation.ChapterRef
 import kotlinx.coroutines.Dispatchers
@@ -172,6 +173,53 @@ class ReadingViewModelTest {
         assertEquals(3, (viewModel.uiState.value as ReadingUiState.Success).chapter)
     }
 
+    @Test
+    fun targetedVerseIsExposedAndScrollIsConsumedOnlyOnce() = runTest {
+        val handle = SavedStateHandle(
+            mapOf("bookId" to 1, "chapter" to 1, "verse" to 2)
+        )
+        val repository = FakeBibleRepository()
+        val viewModel = ReadingViewModel(handle, repository)
+        advanceUntilIdle()
+        repository.chapterVerses.emit(
+            listOf(
+                TEST_VERSE.copy(reference = "1:1"),
+                TEST_VERSE.copy(id = 102, reference = "1:2")
+            )
+        )
+        advanceUntilIdle()
+
+        val loaded = viewModel.uiState.value as ReadingUiState.Success
+        assertEquals(2, loaded.targetVerse)
+        assertTrue(loaded.targetVerseScrollPending)
+
+        viewModel.onTargetVerseScrollComplete()
+
+        assertEquals(
+            false,
+            (viewModel.uiState.value as ReadingUiState.Success).targetVerseScrollPending
+        )
+        assertEquals(true, handle["targetVerseScrollConsumed"])
+    }
+
+    @Test
+    fun changingChapterClearsTheTargetVerse() = runTest {
+        val handle = SavedStateHandle(
+            mapOf("bookId" to 1, "chapter" to 1, "verse" to 2)
+        )
+        val repository = FakeBibleRepository()
+        val viewModel = ReadingViewModel(handle, repository)
+        advanceUntilIdle()
+        repository.chapterVerses.emit(listOf(TEST_VERSE.copy(reference = "1:1")))
+        advanceUntilIdle()
+
+        viewModel.onNextClick()
+        advanceUntilIdle()
+
+        assertEquals(-1, handle["verse"])
+        assertNull((viewModel.uiState.value as ReadingUiState.Success).targetVerse)
+    }
+
     private class FakeBibleRepository : BibleRepository {
         val chapterVerses = MutableSharedFlow<List<Verse>>(replay = 1)
         var failChapterLoad = false
@@ -225,7 +273,10 @@ class ReadingViewModelTest {
             }
         }
 
-        override fun searchVerses(query: String): Flow<List<Verse>> = flowOf(emptyList())
+        override fun searchVerses(ftsQuery: String, limit: Int): Flow<List<SearchResult>> =
+            flowOf(emptyList())
+
+        override suspend fun countSearch(ftsQuery: String): Int = 0
 
         override suspend fun getVerse(bookId: String, chapter: Int, verse: Int): Verse? = null
     }

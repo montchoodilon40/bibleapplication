@@ -8,6 +8,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -45,11 +49,26 @@ fun BibleReadingScreen(
     nextBookName: String?,
     onPreviousClick: () -> Unit,
     onNextClick: () -> Unit,
+    targetVerse: Int? = null,
+    targetVerseScrollPending: Boolean = false,
+    onTargetVerseScrollComplete: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
-    LaunchedEffect(verses) {
-        listState.animateScrollToItem(0)
+    var displayedChapter by rememberSaveable { mutableStateOf<String?>(null) }
+    val chapterKey = "${verses.firstOrNull()?.bookName}:${verses.firstOrNull()?.reference?.substringBefore(':')}"
+    LaunchedEffect(chapterKey, verses, targetVerse, targetVerseScrollPending) {
+        val chapterChanged = displayedChapter != chapterKey
+        if (chapterChanged) displayedChapter = chapterKey
+        if (targetVerseScrollPending) {
+            val targetIndex = targetVerse?.let { verseNumber ->
+                verses.indexOfFirst { it.reference.substringAfter(':').toIntOrNull() == verseNumber }
+            } ?: -1
+            if (targetIndex >= 0) listState.scrollToItem(targetIndex)
+            onTargetVerseScrollComplete()
+        } else if (chapterChanged) {
+            listState.scrollToItem(0)
+        }
     }
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -102,6 +121,7 @@ fun BibleReadingScreen(
                 VerseCard(
                     verse = verse,
                     isBookmarked = verse.id in bookmarkedIds,
+                    highlighted = targetVerse == verse.reference.substringAfter(':').toIntOrNull(),
                     onBookmarkClick = { onBookmarkClick(verse) },
                     onShareClick = { onShareClick(verse) },
                     onCopyClick = { onCopyClick(verse) }

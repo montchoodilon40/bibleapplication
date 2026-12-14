@@ -16,6 +16,20 @@
     <string name="previous_chapter">Précédent</string>
     <string name="next_chapter">Suivant</string>
     <string name="chapter_navigation_label">%1$s %2$d</string>
+    <string name="search_error_message">La recherche a échoué.</string>
+    <string name="search_hint">Rechercher dans la Bible</string>
+    <string name="clear_search">Effacer la recherche</string>
+    <string name="search_help">Saisissez au moins deux caractères pour rechercher.</string>
+    <string name="search_empty">Aucun résultat.</string>
+    <string name="search_results_limited">Affichage limité aux 200 premiers résultats.</string>
+    <string name="open_search">Rechercher</string>
+    <string name="search_result_reference_format">%1$s %2$d:%3$d</string>
+    <string name="search_open_chapter_format">Aller à %1$s %2$d</string>
+    <string name="search_open_verse_format">Aller à %1$s %2$d:%3$d</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d résultat</item>
+        <item quantity="other">%1$d résultats</item>
+    </plurals>
     <string name="action_favorite">Favori</string>
     <string name="action_share">Partager</string>
     <string name="action_copy">Copier</string>

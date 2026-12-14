@@ -1,6 +1,7 @@
 package com.example.bibleapplication.data.repository
 
 import com.example.bibleapplication.data.local.BookEntity
+import com.example.bibleapplication.model.SearchResult
 import com.example.bibleapplication.model.Verse
 import kotlinx.coroutines.flow.Flow
 
@@ -17,7 +18,9 @@ interface BibleRepository {
 
     fun getVersesByChapter(bookId: String, chapter: Int): Flow<List<Verse>>
 
-    fun searchVerses(query: String): Flow<List<Verse>>
+    fun searchVerses(ftsQuery: String, limit: Int): Flow<List<SearchResult>>
+
+    suspend fun countSearch(ftsQuery: String): Int
 
     suspend fun getVerse(bookId: String, chapter: Int, verse: Int): Verse?
 }

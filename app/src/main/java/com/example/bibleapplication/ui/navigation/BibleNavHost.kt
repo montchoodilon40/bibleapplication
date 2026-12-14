@@ -8,6 +8,7 @@ import com.example.bibleapplication.model.Verse
 import com.example.bibleapplication.ui.screens.BooksRoute
 import com.example.bibleapplication.ui.screens.ChaptersRoute
 import com.example.bibleapplication.ui.screens.ReadingRoute
+import com.example.bibleapplication.ui.screens.SearchRoute
 
 @Composable
 fun BibleNavHost(
@@ -23,6 +24,37 @@ fun BibleNavHost(
             BooksRoute(
                 onBookClick = { bookId ->
                     navController.navigate(Destination.Chapters.createRoute(bookId))
+                },
+                onSearchClick = { navController.navigate(Destination.Search.route) }
+            )
+        }
+        composable(Destination.Search.route) { backStackEntry ->
+            SearchRoute(
+                backStackEntry = backStackEntry,
+                onBackClick = { navController.popBackStack() },
+                onResultClick = { result ->
+                    navController.navigate(
+                        Destination.Reading.createRoute(
+                            result.bookPosition,
+                            result.chapter,
+                            result.verse
+                        )
+                    )
+                },
+                onReferenceClick = { reference ->
+                    val route = if (reference.verse == null) {
+                        Destination.Reading.createRoute(
+                            reference.bookPosition,
+                            reference.chapter
+                        )
+                    } else {
+                        Destination.Reading.createRoute(
+                            reference.bookPosition,
+                            reference.chapter,
+                            reference.verse
+                        )
+                    }
+                    navController.navigate(route)
                 }
             )
         }

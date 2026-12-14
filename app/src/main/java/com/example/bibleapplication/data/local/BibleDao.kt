@@ -2,6 +2,7 @@ package com.example.bibleapplication.data.local
 
 import androidx.room.Dao
 import androidx.room.Query
+import com.example.bibleapplication.model.SearchResult
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -31,11 +32,21 @@ interface BibleDao {
     fun getVersesByChapter(bookId: String, chapter: Int): Flow<List<VerseEntity>>
 
     @Query(
-        "SELECT verses.* FROM verses " +
-            "INNER JOIN verse_fts ON verses.id = verse_fts.rowid " +
-            "WHERE verse_fts MATCH :query ORDER BY verses.bookId, verses.chapter, verses.verse"
+        "SELECT verses.id, books.id AS bookId, books.name AS bookName, " +
+            "books.position AS bookPosition, verses.chapter, verses.verse, verses.text " +
+            "FROM verse_fts " +
+            "INNER JOIN verses ON verses.id = verse_fts.rowid " +
+            "INNER JOIN books ON books.id = verses.bookId " +
+            "WHERE verse_fts MATCH :ftsQuery " +
+            "ORDER BY books.position, verses.chapter, verses.verse LIMIT :limit"
     )
-    fun searchVerses(query: String): Flow<List<VerseEntity>>
+    fun searchVerses(ftsQuery: String, limit: Int): Flow<List<SearchResult>>
+
+    @Query(
+        "SELECT COUNT(*) FROM verse_fts " +
+            "WHERE verse_fts MATCH :ftsQuery"
+    )
+    suspend fun countSearch(ftsQuery: String): Int
 
     @Query(
         "SELECT * FROM verses " +

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert the supplied Louis Segond JSON into the Room v1 asset database."""
+"""Convert the supplied Louis Segond JSON into the Room v2 asset database."""
 
 import json
 import os
@@ -17,7 +17,7 @@ SCHEMA = (
     / "app"
     / "schemas"
     / "com.example.bibleapplication.data.local.BibleDatabase"
-    / "1.json"
+    / "2.json"
 )
 CANONICAL_BOOK_IDS = (
     "GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT",
@@ -155,8 +155,8 @@ def create_database(book_rows, verse_rows):
         fail(f"schéma Room illisible : {error}")
 
     database = schema.get("database", {})
-    if database.get("version") != 1:
-        fail("le convertisseur attend le schéma Room version 1")
+    if database.get("version") != 2:
+        fail("le convertisseur attend le schéma Room version 2")
     entities = database.get("entities", [])
     if {entity.get("tableName") for entity in entities} != {
         "books",
@@ -205,7 +205,7 @@ def create_database(book_rows, verse_rows):
 
             for query in database.get("setupQueries", []):
                 connection.execute(query)
-            connection.execute("PRAGMA user_version = 1")
+            connection.execute("PRAGMA user_version = 2")
 
             integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
             if integrity != "ok":

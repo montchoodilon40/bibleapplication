@@ -25,6 +25,7 @@ import com.example.bibleapplication.ui.theme.BibleapplicationTheme
 fun VerseCard(
     verse: Verse,
     isBookmarked: Boolean,
+    highlighted: Boolean = false,
     onBookmarkClick: () -> Unit,
     onShareClick: () -> Unit,
     onCopyClick: () -> Unit,
@@ -32,7 +33,13 @@ fun VerseCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        colors = CardDefaults.cardColors(
+            containerColor = if (highlighted) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            }
+        )
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -63,6 +70,23 @@ private fun VerseCardPreview() {
         VerseCard(
             verse = verse,
             isBookmarked = false,
+            onBookmarkClick = {},
+            onShareClick = {},
+            onCopyClick = {},
+            modifier = Modifier.padding(16.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HighlightedVerseCardPreview() {
+    val verse = LocalContext.current.sampleVerses().first()
+    BibleapplicationTheme {
+        VerseCard(
+            verse = verse,
+            isBookmarked = false,
+            highlighted = true,
             onBookmarkClick = {},
             onShareClick = {},
             onCopyClick = {},

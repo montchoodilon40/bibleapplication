@@ -49,6 +49,9 @@ fun ReadingRoute(
             nextBookName = uiState.nextBookName,
             onPreviousClick = readingViewModel::onPreviousClick,
             onNextClick = readingViewModel::onNextClick,
+            targetVerse = uiState.targetVerse,
+            targetVerseScrollPending = uiState.targetVerseScrollPending,
+            onTargetVerseScrollComplete = readingViewModel::onTargetVerseScrollComplete,
             modifier = modifier
         )
     }

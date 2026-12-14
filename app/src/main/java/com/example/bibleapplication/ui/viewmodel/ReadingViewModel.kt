@@ -31,6 +31,8 @@ class ReadingViewModel(
         }
     )
     private val savedStateHandle = savedStateHandle
+    private var targetVerse: Int? =
+        savedStateHandle.get<Int>(VERSE_ARGUMENT)?.takeIf { it > 0 }
     private var chapterCountsByPosition: Map<Int, Int>? = null
     private var bookNamesByPosition: Map<Int, String> = emptyMap()
 
@@ -67,7 +69,18 @@ class ReadingViewModel(
         currentRef = destination
         savedStateHandle[BOOK_ID_ARGUMENT] = destination.bookPosition
         savedStateHandle[CHAPTER_ARGUMENT] = destination.chapter
+        targetVerse = null
+        savedStateHandle[VERSE_ARGUMENT] = -1
+        savedStateHandle[TARGET_VERSE_SCROLL_CONSUMED] = true
         loadChapter(destination)
+    }
+
+    fun onTargetVerseScrollComplete() {
+        savedStateHandle[TARGET_VERSE_SCROLL_CONSUMED] = true
+        val success = _uiState.value as? ReadingUiState.Success ?: return
+        if (success.targetVerseScrollPending) {
+            _uiState.value = success.copy(targetVerseScrollPending = false)
+        }
     }
 
     private fun loadChapter(destination: ChapterRef) {
@@ -95,7 +108,10 @@ class ReadingViewModel(
                     previous = neighbors.previous,
                     previousBookName = neighbors.previous?.let { bookNamesByPosition[it.bookPosition] },
                     next = neighbors.next,
-                    nextBookName = neighbors.next?.let { bookNamesByPosition[it.bookPosition] }
+                    nextBookName = neighbors.next?.let { bookNamesByPosition[it.bookPosition] },
+                    targetVerse = targetVerse,
+                    targetVerseScrollPending = targetVerse != null &&
+                        savedStateHandle.get<Boolean>(TARGET_VERSE_SCROLL_CONSUMED) != true
                 )
             } catch (exception: CancellationException) {
                 throw exception
@@ -124,6 +140,8 @@ class ReadingViewModel(
     private companion object {
         const val BOOK_ID_ARGUMENT = "bookId"
         const val CHAPTER_ARGUMENT = "chapter"
+        const val VERSE_ARGUMENT = "verse"
+        const val TARGET_VERSE_SCROLL_CONSUMED = "targetVerseScrollConsumed"
         val logger: Logger = Logger.getLogger(ReadingViewModel::class.java.name)
     }
 }

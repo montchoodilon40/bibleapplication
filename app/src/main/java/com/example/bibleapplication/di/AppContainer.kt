@@ -8,6 +8,7 @@ import com.example.bibleapplication.data.repository.BibleRepositoryImpl
 import com.example.bibleapplication.ui.viewmodel.BooksViewModelFactory
 import com.example.bibleapplication.ui.viewmodel.ChaptersViewModelFactory
 import com.example.bibleapplication.ui.viewmodel.ReadingViewModelFactory
+import com.example.bibleapplication.ui.viewmodel.SearchViewModelFactory
 
 class AppContainer(context: Context) {
     val database: BibleDatabase = BibleDatabase.create(context.applicationContext)
@@ -23,5 +24,8 @@ class AppContainer(context: Context) {
     }
     val chaptersViewModelFactory: ChaptersViewModelFactory by lazy {
         ChaptersViewModelFactory(bibleRepository)
+    }
+    val searchViewModelFactory: SearchViewModelFactory by lazy {
+        SearchViewModelFactory(bibleRepository)
     }
 }

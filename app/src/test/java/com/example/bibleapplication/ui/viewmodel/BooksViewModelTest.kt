@@ -4,6 +4,7 @@ import com.example.bibleapplication.R
 import com.example.bibleapplication.data.local.BookEntity
 import com.example.bibleapplication.data.repository.BibleRepository
 import com.example.bibleapplication.model.Verse
+import com.example.bibleapplication.model.SearchResult
 import com.example.bibleapplication.ui.state.BooksUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -76,7 +77,10 @@ class BooksViewModelTest {
         override fun getVersesByChapter(bookId: String, chapter: Int): Flow<List<Verse>> =
             flowOf(emptyList())
 
-        override fun searchVerses(query: String): Flow<List<Verse>> = flowOf(emptyList())
+        override fun searchVerses(ftsQuery: String, limit: Int): Flow<List<SearchResult>> =
+            flowOf(emptyList())
+
+        override suspend fun countSearch(ftsQuery: String): Int = 0
 
         override suspend fun getVerse(bookId: String, chapter: Int, verse: Int): Verse? = null
     }

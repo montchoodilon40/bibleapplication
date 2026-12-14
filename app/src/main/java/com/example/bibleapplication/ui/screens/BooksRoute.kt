@@ -18,6 +18,7 @@ import com.example.bibleapplication.ui.viewmodel.BooksViewModel
 @Composable
 fun BooksRoute(
     onBookClick: (Int) -> Unit,
+    onSearchClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val application = LocalContext.current.applicationContext as BibleApplication
@@ -48,6 +49,7 @@ fun BooksRoute(
             selectedTestament = selectedTestament,
             onTestamentSelected = { selectedTestament = it },
             onBookClick = onBookClick,
+            onSearchClick = onSearchClick,
             modifier = modifier
         )
     }

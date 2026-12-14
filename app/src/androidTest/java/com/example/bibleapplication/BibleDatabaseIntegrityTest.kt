@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.bibleapplication.data.local.BibleDatabase
+import com.example.bibleapplication.ui.search.SearchQueryBuilder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -15,6 +16,78 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class BibleDatabaseIntegrityTest {
+    @Test
+    fun safeSearchFindsFilsUniqueAndHandlesAccentAndOperatorInput() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val databaseName = "bible-search-test.db"
+        context.deleteDatabase(databaseName)
+        val database = BibleDatabase.create(context, databaseName)
+        try {
+            val dao = database.bibleDao()
+            val filsUnique = dao.searchVerses(
+                checkNotNull(SearchQueryBuilder.build("Fils unique")),
+                200
+            ).first()
+            assertTrue(filsUnique.any {
+                it.bookId == "JHN" && it.chapter == 3 && it.verse == 16
+            })
+
+            val accentedCount = dao.countSearch(
+                checkNotNull(SearchQueryBuilder.build("éternelle"))
+            )
+            val unaccentedCount = dao.countSearch(
+                checkNotNull(SearchQueryBuilder.build("eternelle"))
+            )
+            assertEquals(accentedCount, unaccentedCount)
+
+            listOf("\"abc", "OR").forEach { input ->
+                val query = SearchQueryBuilder.build(input)
+                if (query != null) {
+                    dao.searchVerses(query, 200).first()
+                    dao.countSearch(query)
+                }
+            }
+        } finally {
+            database.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+
+    @Test
+    fun accentSearchDiagnosticComparesFtsMatchCounts() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val databaseName = "bible-search-diagnostic.db"
+        context.deleteDatabase(databaseName)
+        val database = BibleDatabase.create(context, databaseName)
+        try {
+            val sqlDatabase = database.openHelper.readableDatabase
+            fun matchCount(term: String): Int =
+                sqlDatabase.query(
+                    "SELECT COUNT(*) FROM verse_fts WHERE verse_fts MATCH ?",
+                    arrayOf(term)
+                ).use { cursor ->
+                    assertTrue(cursor.moveToFirst())
+                    cursor.getInt(0)
+                }
+
+            val unaccentedEternal = matchCount("eternel")
+            val accentedEternal = matchCount("Éternel")
+            val unaccentedEternalFeminine = matchCount("eternelle")
+            val accentedEternalFeminine = matchCount("éternelle")
+            Log.i(
+                "BibleSearchDiagnostic",
+                "FTS4 tokenizer=default; eternel=$unaccentedEternal, " +
+                    "Éternel=$accentedEternal; eternelle=$unaccentedEternalFeminine, " +
+                    "éternelle=$accentedEternalFeminine"
+            )
+            assertEquals(unaccentedEternal, accentedEternal)
+            assertEquals(unaccentedEternalFeminine, accentedEternalFeminine)
+        } finally {
+            database.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+
     @Test
     fun bundledBibleHasExpectedIntegrity() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -107,7 +180,7 @@ class BibleDatabaseIntegrityTest {
 
             val jeremiah = dao.getVerse("JER", 7, 7)
             val john = dao.getVerse("JHN", 3, 16)
-            val searchResults = dao.searchVerses("commencement").first()
+            val searchResults = dao.searchVerses("\"commencement\"*", 200).first()
             val psalmVerseCounts = listOf(3, 23, 51).associateWith { chapter ->
                 verseNumbersByChapter["PSA" to chapter].orEmpty().size
             }

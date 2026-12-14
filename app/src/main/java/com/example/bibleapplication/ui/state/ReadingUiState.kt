@@ -14,7 +14,9 @@ sealed interface ReadingUiState {
         val previous: ChapterRef? = null,
         val previousBookName: String? = null,
         val next: ChapterRef? = null,
-        val nextBookName: String? = null
+        val nextBookName: String? = null,
+        val targetVerse: Int? = null,
+        val targetVerseScrollPending: Boolean = false
     ) : ReadingUiState
 
     data class Error(

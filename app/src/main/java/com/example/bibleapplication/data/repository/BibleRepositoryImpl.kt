@@ -5,6 +5,7 @@ import com.example.bibleapplication.data.local.BookChapterCount
 import com.example.bibleapplication.data.local.BookEntity
 import com.example.bibleapplication.data.local.VerseEntity
 import com.example.bibleapplication.model.Verse
+import com.example.bibleapplication.model.SearchResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -29,8 +30,11 @@ class BibleRepositoryImpl(
     override fun getVersesByChapter(bookId: String, chapter: Int): Flow<List<Verse>> =
         bibleDao.getVersesByChapter(bookId, chapter).withBookNames()
 
-    override fun searchVerses(query: String): Flow<List<Verse>> =
-        bibleDao.searchVerses(query).withBookNames()
+    override fun searchVerses(ftsQuery: String, limit: Int): Flow<List<SearchResult>> =
+        bibleDao.searchVerses(ftsQuery, limit)
+
+    override suspend fun countSearch(ftsQuery: String): Int =
+        bibleDao.countSearch(ftsQuery)
 
     override suspend fun getVerse(bookId: String, chapter: Int, verse: Int): Verse? {
         val entity = bibleDao.getVerse(bookId, chapter, verse) ?: return null
