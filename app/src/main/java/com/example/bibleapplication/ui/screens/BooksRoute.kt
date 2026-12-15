@@ -19,6 +19,8 @@ import com.example.bibleapplication.ui.viewmodel.BooksViewModel
 fun BooksRoute(
     onBookClick: (Int) -> Unit,
     onSearchClick: () -> Unit,
+    onFavoritesClick: () -> Unit = {},
+    onHistoryClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val application = LocalContext.current.applicationContext as BibleApplication
@@ -50,6 +52,8 @@ fun BooksRoute(
             onTestamentSelected = { selectedTestament = it },
             onBookClick = onBookClick,
             onSearchClick = onSearchClick,
+            onFavoritesClick = onFavoritesClick,
+            onHistoryClick = onHistoryClick,
             modifier = modifier
         )
     }

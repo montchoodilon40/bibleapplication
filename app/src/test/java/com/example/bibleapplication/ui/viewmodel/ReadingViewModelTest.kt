@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.example.bibleapplication.R
 import com.example.bibleapplication.data.local.BookEntity
 import com.example.bibleapplication.data.repository.BibleRepository
+import com.example.bibleapplication.data.repository.FakeUserDataRepository
 import com.example.bibleapplication.model.Verse
 import com.example.bibleapplication.model.SearchResult
 import com.example.bibleapplication.ui.state.ReadingUiState
@@ -74,14 +75,19 @@ class ReadingViewModelTest {
 
     @Test
     fun toggleBookmarkAddsAndRemovesVerseId() = runTest {
-        val viewModel = ReadingViewModel(savedStateHandle(), FakeBibleRepository())
+        val repository = FakeBibleRepository()
+        val viewModel = ReadingViewModel(savedStateHandle(), repository)
+        advanceUntilIdle()
+        repository.chapterVerses.emit(listOf(TEST_VERSE))
         advanceUntilIdle()
 
         viewModel.toggleBookmark(TEST_VERSE.id)
-        assertTrue(TEST_VERSE.id in viewModel.bookmarkedIds.value)
+        advanceUntilIdle()
+        assertTrue(TEST_VERSE.verse in viewModel.bookmarkedIds.value)
 
         viewModel.toggleBookmark(TEST_VERSE.id)
-        assertTrue(TEST_VERSE.id !in viewModel.bookmarkedIds.value)
+        advanceUntilIdle()
+        assertTrue(TEST_VERSE.verse !in viewModel.bookmarkedIds.value)
     }
 
     @Test
@@ -220,6 +226,65 @@ class ReadingViewModelTest {
         assertNull((viewModel.uiState.value as ReadingUiState.Success).targetVerse)
     }
 
+    @Test
+    fun persistentBookmarksAddAndRemoveThroughFakeRepository() = runTest {
+        val userRepository = FakeUserDataRepository()
+        val bibleRepository = FakeBibleRepository()
+        val viewModel = ReadingViewModel(
+            savedStateHandle(),
+            bibleRepository,
+            userRepository
+        )
+        advanceUntilIdle()
+        bibleRepository.chapterVerses.emit(listOf(TEST_VERSE))
+        advanceUntilIdle()
+
+        viewModel.toggleBookmark(TEST_VERSE.id)
+        advanceUntilIdle()
+        assertTrue(userRepository.bookmarks.value.any { it.verse == TEST_VERSE.verse })
+
+        viewModel.toggleBookmark(TEST_VERSE.id)
+        advanceUntilIdle()
+        assertTrue(userRepository.bookmarks.value.none { it.verse == TEST_VERSE.verse })
+    }
+
+    @Test
+    fun successfulChaptersAreRecordedOnceInHistory() = runTest {
+        val userRepository = FakeUserDataRepository()
+        val bibleRepository = FakeBibleRepository()
+        val viewModel = ReadingViewModel(
+            savedStateHandle(),
+            bibleRepository,
+            userRepository
+        )
+        advanceUntilIdle()
+        bibleRepository.chapterVerses.emit(listOf(TEST_VERSE))
+        advanceUntilIdle()
+        viewModel.reloadChapter()
+        advanceUntilIdle()
+
+        assertEquals(1, userRepository.history.value.size)
+
+        viewModel.onNextClick()
+        advanceUntilIdle()
+        bibleRepository.chapterVerses.emit(
+            listOf(TEST_VERSE.copy(reference = "1:2"))
+        )
+        advanceUntilIdle()
+
+        assertEquals(2, userRepository.history.value.size)
+    }
+
+    @Test
+    fun errorChapterIsNotRecordedInHistory() = runTest {
+        val userRepository = FakeUserDataRepository()
+        val bibleRepository = FakeBibleRepository().apply { failChapterLoad = true }
+        ReadingViewModel(savedStateHandle(), bibleRepository, userRepository)
+        advanceUntilIdle()
+
+        assertTrue(userRepository.history.value.isEmpty())
+    }
+
     private class FakeBibleRepository : BibleRepository {
         val chapterVerses = MutableSharedFlow<List<Verse>>(replay = 1)
         var failChapterLoad = false
@@ -279,6 +344,7 @@ class ReadingViewModelTest {
         override suspend fun countSearch(ftsQuery: String): Int = 0
 
         override suspend fun getVerse(bookId: String, chapter: Int, verse: Int): Verse? = null
+        override suspend fun getVerseByPosition(bookPosition: Int, chapter: Int, verse: Int): Verse? = null
     }
 
     class MainDispatcherRule(

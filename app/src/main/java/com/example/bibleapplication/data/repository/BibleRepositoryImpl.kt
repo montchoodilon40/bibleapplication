@@ -41,7 +41,16 @@ class BibleRepositoryImpl(
         val book = checkNotNull(bibleDao.getBook(entity.bookId)) {
             "No book record found for verse book id ${entity.bookId}"
         }
-        return entity.toVerse(book.name)
+        return entity.toVerse(book)
+    }
+
+    override suspend fun getVerseByPosition(
+        bookPosition: Int,
+        chapter: Int,
+        verse: Int
+    ): Verse? {
+        val book = bibleDao.getBookByPosition(bookPosition) ?: return null
+        return getVerse(book.id, chapter, verse)
     }
 
     private fun Flow<List<VerseEntity>>.withBookNames(): Flow<List<Verse>> =
@@ -51,15 +60,18 @@ class BibleRepositoryImpl(
                 val book = checkNotNull(booksById[verse.bookId]) {
                     "No book record found for verse book id ${verse.bookId}"
                 }
-                verse.toVerse(book.name)
+                verse.toVerse(book)
             }
         }
 
-    private fun VerseEntity.toVerse(bookName: String): Verse = Verse(
+    private fun VerseEntity.toVerse(book: BookEntity): Verse = Verse(
         id = id,
-        bookName = bookName,
+        bookName = book.name,
         reference = "$chapter:$verse",
         text = text,
-        translation = translationName
+        translation = translationName,
+        bookPosition = book.position,
+        chapter = chapter,
+        verse = verse
     )
 }

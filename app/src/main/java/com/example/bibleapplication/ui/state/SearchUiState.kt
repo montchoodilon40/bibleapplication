@@ -8,6 +8,10 @@ sealed interface SearchUiState {
     data object Idle : SearchUiState
     data object Loading : SearchUiState
 
+    data class ReferenceOnly(
+        val reference: ParsedReference
+    ) : SearchUiState
+
     data class Results(
         val items: List<SearchResult>,
         val total: Int,

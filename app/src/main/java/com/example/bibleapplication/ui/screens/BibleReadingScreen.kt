@@ -120,7 +120,7 @@ fun BibleReadingScreen(
             items(verses, key = { verse -> verse.id }) { verse ->
                 VerseCard(
                     verse = verse,
-                    isBookmarked = verse.id in bookmarkedIds,
+                    isBookmarked = verse.verse in bookmarkedIds,
                     highlighted = targetVerse == verse.reference.substringAfter(':').toIntOrNull(),
                     onBookmarkClick = { onBookmarkClick(verse) },
                     onShareClick = { onShareClick(verse) },

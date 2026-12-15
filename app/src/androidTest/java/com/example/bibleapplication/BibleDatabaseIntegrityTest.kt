@@ -32,6 +32,12 @@ class BibleDatabaseIntegrityTest {
                 it.bookId == "JHN" && it.chapter == 3 && it.verse == 16
             })
 
+            val eternCount = dao.countSearch(checkNotNull(SearchQueryBuilder.build("etern")))
+            val eternelCount = dao.countSearch(checkNotNull(SearchQueryBuilder.build("eternel")))
+            assertTrue("A prefix must include all full-word matches", eternCount >= eternelCount)
+            assertTrue(dao.countSearch(checkNotNull(SearchQueryBuilder.build("éternell"))) > 0)
+            assertTrue(dao.countSearch(checkNotNull(SearchQueryBuilder.build("eter"))) > 0)
+
             val accentedCount = dao.countSearch(
                 checkNotNull(SearchQueryBuilder.build("éternelle"))
             )
@@ -40,7 +46,7 @@ class BibleDatabaseIntegrityTest {
             )
             assertEquals(accentedCount, unaccentedCount)
 
-            listOf("\"abc", "OR").forEach { input ->
+            listOf("\"abc", "OR", "NEAR").forEach { input ->
                 val query = SearchQueryBuilder.build(input)
                 if (query != null) {
                     dao.searchVerses(query, 200).first()
@@ -74,14 +80,28 @@ class BibleDatabaseIntegrityTest {
             val accentedEternal = matchCount("Éternel")
             val unaccentedEternalFeminine = matchCount("eternelle")
             val accentedEternalFeminine = matchCount("éternelle")
+            val prefixForms = listOf(
+                "etern" to listOf("\"etern\"*", "\"etern*\"", "etern*"),
+                "eter" to listOf("\"eter\"*", "\"eter*\"", "eter*"),
+                "éternell" to listOf("\"éternell\"*", "\"éternell*\"", "éternell*"),
+                "fils unique" to listOf(
+                    "\"fils unique\"*",
+                    "\"fils unique*\"",
+                    "fils unique*",
+                    "fils* unique*"
+                )
+            ).map { (term, forms) ->
+                term to forms.map { form -> form to matchCount(form) }
+            }
             Log.i(
                 "BibleSearchDiagnostic",
-                "FTS4 tokenizer=default; eternel=$unaccentedEternal, " +
+                "FTS4 tokenizer=unicode61 remove_diacritics=1; eternel=$unaccentedEternal, " +
                     "Éternel=$accentedEternal; eternelle=$unaccentedEternalFeminine, " +
-                    "éternelle=$accentedEternalFeminine"
+                    "éternelle=$accentedEternalFeminine; prefixForms=$prefixForms"
             )
             assertEquals(unaccentedEternal, accentedEternal)
             assertEquals(unaccentedEternalFeminine, accentedEternalFeminine)
+            assertTrue(prefixForms.first { it.first == "etern" }.second.last().second > 0)
         } finally {
             database.close()
             context.deleteDatabase(databaseName)

@@ -15,25 +15,27 @@ class SearchQueryBuilderTest {
 
     @Test
     fun buildsSingleAndMultiplePrefixTerms() {
-        assertEquals("\"Dieu\"*", SearchQueryBuilder.build(" Dieu "))
-        assertEquals("\"Fils\"* \"unique\"*", SearchQueryBuilder.build("Fils unique"))
+        assertEquals("dieu*", SearchQueryBuilder.build(" Dieu "))
+        assertEquals("fils* unique*", SearchQueryBuilder.build("Fils unique"))
     }
 
     @Test
-    fun operatorsAndQuotesAreOnlySeparators() {
-        assertEquals("\"abc\"*", SearchQueryBuilder.build("\"abc"))
-        assertEquals("\"OR\"*", SearchQueryBuilder.build("OR"))
-        assertEquals("\"NEAR\"*", SearchQueryBuilder.build("NEAR"))
+    fun operatorsAndQuotesAreOnlySeparatorsAndWordsAreLowercase() {
+        assertEquals("abc*", SearchQueryBuilder.build("\"abc"))
+        assertEquals("or*", SearchQueryBuilder.build("OR"))
+        assertEquals("near*", SearchQueryBuilder.build("NEAR"))
+        assertEquals("and*", SearchQueryBuilder.build("AND"))
+        assertEquals("not*", SearchQueryBuilder.build("NOT"))
         assertNull(SearchQueryBuilder.build("-"))
         assertNull(SearchQueryBuilder.build("*"))
         assertNull(SearchQueryBuilder.build("("))
-        assertEquals("\"Fils\"* \"unique\"*", SearchQueryBuilder.build("\"Fils\" unique"))
+        assertEquals("fils* unique*", SearchQueryBuilder.build("\"Fils\" unique"))
     }
 
     @Test
     fun apostrophesAccentsAndDigitsArePreservedAsWordCharacters() {
-        assertEquals("\"l\"* \"Éternel\"*", SearchQueryBuilder.build("l'Éternel"))
-        assertEquals("\"l\"* \"éternel\"*", SearchQueryBuilder.build("l’éternel"))
-        assertEquals("\"Jean\"* \"3\"* \"16\"*", SearchQueryBuilder.build("Jean 3:16"))
+        assertEquals("l* éternel*", SearchQueryBuilder.build("l'Éternel"))
+        assertEquals("l* éternel*", SearchQueryBuilder.build("l’éternel"))
+        assertEquals("jean* 3* 16*", SearchQueryBuilder.build("Jean 3:16"))
     }
 }

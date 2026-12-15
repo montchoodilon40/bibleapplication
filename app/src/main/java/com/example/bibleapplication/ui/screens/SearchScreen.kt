@@ -75,6 +75,13 @@ fun SearchScreen(
                 .padding(innerPadding)
         ) {
             when (state) {
+                is SearchUiState.ReferenceOnly -> ReferenceSearchResultItem(
+                    reference = state.reference,
+                    onClick = onReferenceClick,
+                    modifier = Modifier
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                        .align(Alignment.TopStart)
+                )
                 SearchUiState.Idle -> Text(
                     text = stringResource(R.string.search_help),
                     modifier = Modifier.align(Alignment.Center)
@@ -152,6 +159,14 @@ private fun SearchScreenResultsPreview() = SearchScreenPreview(
 @Preview(showBackground = true)
 @Composable
 private fun SearchScreenEmptyPreview() = SearchScreenPreview(SearchUiState.Empty)
+
+@Preview(showBackground = true)
+@Composable
+private fun SearchScreenReferenceOnlyPreview() = SearchScreenPreview(
+    SearchUiState.ReferenceOnly(
+        ParsedReference("JHN", "Jean", 43, 3, 16)
+    )
+)
 
 @Preview(showBackground = true)
 @Composable

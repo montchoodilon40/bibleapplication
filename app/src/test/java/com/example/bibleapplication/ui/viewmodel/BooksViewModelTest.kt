@@ -83,6 +83,7 @@ class BooksViewModelTest {
         override suspend fun countSearch(ftsQuery: String): Int = 0
 
         override suspend fun getVerse(bookId: String, chapter: Int, verse: Int): Verse? = null
+        override suspend fun getVerseByPosition(bookPosition: Int, chapter: Int, verse: Int): Verse? = null
     }
 
     class MainDispatcherRule(

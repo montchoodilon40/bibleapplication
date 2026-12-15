@@ -12,13 +12,12 @@ import com.example.bibleapplication.ui.state.SearchUiState
 import java.util.logging.Level
 import java.util.logging.Logger
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -26,7 +25,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-@OptIn(FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SearchViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repository: BibleRepository
@@ -40,13 +39,14 @@ class SearchViewModel(
 
     init {
         viewModelScope.launch {
-            query
-                .debounce(DEBOUNCE_MILLIS)
+            var previousText: String? = null
+            query.combine(retryTrigger) { text, retry -> text to retry }
                 .distinctUntilChanged()
-                .map { text -> text to SearchQueryBuilder.build(text) }
-                .combine(retryTrigger) { input, retry -> Triple(input.first, input.second, retry) }
-                .flatMapLatest { (text, ftsQuery) ->
+                .flatMapLatest { (text, _) ->
+                    val shouldDebounce = text != previousText
+                    previousText = text
                     flow {
+                        val ftsQuery = SearchQueryBuilder.build(text)
                         val reference = parseReference(text)
                         val validReference = reference?.takeIf { target ->
                             target.verse == null || repository.getVerse(
@@ -58,17 +58,21 @@ class SearchViewModel(
                         if (ftsQuery == null) {
                             emit(
                                 validReference?.let {
-                                    SearchUiState.Results(emptyList(), 0, false, it)
+                                    SearchUiState.ReferenceOnly(it)
                                 } ?: SearchUiState.Idle
                             )
                             return@flow
                         }
                         emit(SearchUiState.Loading)
+                        if (shouldDebounce) delay(DEBOUNCE_MILLIS)
                         val total = repository.countSearch(ftsQuery)
                         val items = repository.searchVerses(ftsQuery, RESULT_LIMIT).first()
                         emit(
-                            if (total == 0 && validReference == null) SearchUiState.Empty
-                            else SearchUiState.Results(
+                            if (total == 0 && validReference == null) {
+                                SearchUiState.Empty
+                            } else if (total == 0 && validReference != null) {
+                                SearchUiState.ReferenceOnly(validReference)
+                            } else SearchUiState.Results(
                                 items = items,
                                 total = total,
                                 truncated = total > items.size,
@@ -79,13 +83,22 @@ class SearchViewModel(
                         if (exception is CancellationException) throw exception
                         logger.log(Level.SEVERE, "Unable to search the Bible", exception)
                         emit(SearchUiState.Error(R.string.search_error_message))
-                    }
+                    }.map { state -> text to state }
                 }
-                .collect { _uiState.value = it }
+                .collect { (text, state) ->
+                    if (query.value == text) _uiState.value = state
+                }
         }
     }
 
     fun onQueryChanged(value: String) {
+        if (query.value != value) {
+            _uiState.value = if (SearchQueryBuilder.build(value) == null) {
+                SearchUiState.Idle
+            } else {
+                SearchUiState.Loading
+            }
+        }
         savedStateHandle[QUERY_KEY] = value
     }
 

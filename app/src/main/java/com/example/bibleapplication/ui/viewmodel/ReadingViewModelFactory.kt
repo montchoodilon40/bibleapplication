@@ -5,9 +5,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.bibleapplication.data.repository.BibleRepository
+import com.example.bibleapplication.data.repository.UserDataRepository
 
 class ReadingViewModelFactory(
-    private val repository: BibleRepository
+    private val repository: BibleRepository,
+    private val userDataRepository: UserDataRepository
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(
         modelClass: Class<T>,
@@ -19,7 +21,8 @@ class ReadingViewModelFactory(
         @Suppress("UNCHECKED_CAST")
         return ReadingViewModel(
             savedStateHandle = extras.createSavedStateHandle(),
-            repository = repository
+            repository = repository,
+            userDataRepository = userDataRepository
         ) as T
     }
 }

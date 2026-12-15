@@ -23,4 +23,5 @@ interface BibleRepository {
     suspend fun countSearch(ftsQuery: String): Int
 
     suspend fun getVerse(bookId: String, chapter: Int, verse: Int): Verse?
+    suspend fun getVerseByPosition(bookPosition: Int, chapter: Int, verse: Int): Verse?
 }

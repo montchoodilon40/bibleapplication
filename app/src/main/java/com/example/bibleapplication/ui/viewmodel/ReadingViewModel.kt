@@ -5,6 +5,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.bibleapplication.R
 import com.example.bibleapplication.data.repository.BibleRepository
+import com.example.bibleapplication.data.repository.FakeUserDataRepository
+import com.example.bibleapplication.data.repository.UserDataRepository
 import com.example.bibleapplication.ui.navigation.ChapterNavigator
 import com.example.bibleapplication.ui.navigation.ChapterRef
 import com.example.bibleapplication.ui.state.ReadingUiState
@@ -16,11 +18,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class ReadingViewModel(
     savedStateHandle: SavedStateHandle,
-    private val repository: BibleRepository
+    private val repository: BibleRepository,
+    private val userDataRepository: UserDataRepository = FakeUserDataRepository()
 ) : ViewModel() {
     private var currentRef = ChapterRef(
         bookPosition = checkNotNull(savedStateHandle[BOOK_ID_ARGUMENT]) {
@@ -43,6 +47,8 @@ class ReadingViewModel(
     val bookmarkedIds: StateFlow<Set<Int>> = _bookmarkedIds.asStateFlow()
 
     private var loadJob: Job? = null
+    private var bookmarkJob: Job? = null
+    private val recordedHistory = mutableSetOf<ChapterRef>()
 
     init {
         loadChapter(currentRef)
@@ -85,6 +91,15 @@ class ReadingViewModel(
 
     private fun loadChapter(destination: ChapterRef) {
         loadJob?.cancel()
+        bookmarkJob?.cancel()
+        bookmarkJob = viewModelScope.launch {
+            userDataRepository.observeBookmarksForChapter(
+                destination.bookPosition,
+                destination.chapter
+            ).map { bookmarks ->
+                bookmarks.map { it.verse }.toSet()
+            }.collect { _bookmarkedIds.value = it }
+        }
         loadJob = viewModelScope.launch {
             _uiState.value = ReadingUiState.Loading
             try {
@@ -113,6 +128,20 @@ class ReadingViewModel(
                     targetVerseScrollPending = targetVerse != null &&
                         savedStateHandle.get<Boolean>(TARGET_VERSE_SCROLL_CONSUMED) != true
                 )
+                if (recordedHistory.add(destination)) {
+                    try {
+                        userDataRepository.recordChapterOpened(
+                            destination.bookPosition,
+                            destination.chapter
+                        )
+                    } catch (exception: Exception) {
+                        logger.log(
+                            Level.WARNING,
+                            "Unable to record chapter history",
+                            exception
+                        )
+                    }
+                }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -132,8 +161,18 @@ class ReadingViewModel(
     }
 
     fun toggleBookmark(verseId: Int) {
-        _bookmarkedIds.value = _bookmarkedIds.value.let { current ->
-            if (verseId in current) current - verseId else current + verseId
+        val success = _uiState.value as? ReadingUiState.Success ?: return
+        val verse = success.verses.firstOrNull { it.id == verseId } ?: return
+        viewModelScope.launch {
+            try {
+                userDataRepository.toggleBookmark(
+                    currentRef.bookPosition,
+                    currentRef.chapter,
+                    verse.verse
+                )
+            } catch (exception: Exception) {
+                logger.log(Level.WARNING, "Unable to update bookmark", exception)
+            }
         }
     }
 

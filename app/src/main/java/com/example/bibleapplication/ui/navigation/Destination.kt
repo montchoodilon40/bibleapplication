@@ -6,6 +6,8 @@ import androidx.navigation.navArgument
 sealed class Destination(val route: String) {
     data object Books : Destination("books")
     data object Search : Destination("search")
+    data object Favorites : Destination("favorites")
+    data object History : Destination("history")
 
     data object Chapters : Destination("chapters/{bookId}") {
         fun createRoute(bookId: Int): String = "chapters/$bookId"

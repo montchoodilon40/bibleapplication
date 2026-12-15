@@ -18,6 +18,15 @@ class SearchTextHighlighterTest {
     }
 
     @Test
+    fun highlightsTheTypedWordPrefixAtTheStartOfAnAccentedWord() {
+        val highlighted = SearchTextHighlighter.highlight("Éternel est bon.", "etern")
+        val span = highlighted.spanStyles.single()
+
+        assertEquals("Étern", highlighted.subSequence(span.start, span.end).text)
+        assertEquals(androidx.compose.ui.text.font.FontWeight.Bold, span.item.fontWeight)
+    }
+
+    @Test
     fun emptyOrUnmatchedQueryLeavesTextUnstyled() {
         assertEquals(
             0,

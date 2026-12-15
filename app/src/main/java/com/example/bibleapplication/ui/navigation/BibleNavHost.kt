@@ -9,6 +9,8 @@ import com.example.bibleapplication.ui.screens.BooksRoute
 import com.example.bibleapplication.ui.screens.ChaptersRoute
 import com.example.bibleapplication.ui.screens.ReadingRoute
 import com.example.bibleapplication.ui.screens.SearchRoute
+import com.example.bibleapplication.ui.screens.FavoritesRoute
+import com.example.bibleapplication.ui.screens.HistoryRoute
 
 @Composable
 fun BibleNavHost(
@@ -25,7 +27,33 @@ fun BibleNavHost(
                 onBookClick = { bookId ->
                     navController.navigate(Destination.Chapters.createRoute(bookId))
                 },
-                onSearchClick = { navController.navigate(Destination.Search.route) }
+                onSearchClick = { navController.navigate(Destination.Search.route) },
+                onFavoritesClick = { navController.navigate(Destination.Favorites.route) },
+                onHistoryClick = { navController.navigate(Destination.History.route) }
+            )
+        }
+        composable(Destination.Favorites.route) {
+            FavoritesRoute(
+                onBackClick = { navController.popBackStack() },
+                onFavoriteClick = { item ->
+                    navController.navigate(
+                        Destination.Reading.createRoute(
+                            item.bookPosition,
+                            item.chapter,
+                            item.verse
+                        )
+                    )
+                }
+            )
+        }
+        composable(Destination.History.route) {
+            HistoryRoute(
+                onBackClick = { navController.popBackStack() },
+                onHistoryClick = { item ->
+                    navController.navigate(
+                        Destination.Reading.createRoute(item.bookPosition, item.chapter)
+                    )
+                }
             )
         }
         composable(Destination.Search.route) { backStackEntry ->

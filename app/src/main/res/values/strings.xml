@@ -35,6 +35,24 @@
     <string name="action_copy">Copier</string>
     <string name="share_title">Partager le verset</string>
     <string name="copy_confirmation">Verset copié dans le presse-papiers</string>
+    <string name="open_favorites">Favoris</string>
+    <string name="open_history">Historique</string>
+    <string name="favorites_title">Favoris</string>
+    <string name="favorites_empty">Vous n’avez aucun verset favori.</string>
+    <string name="favorites_error">Impossible de charger les favoris.</string>
+    <string name="clear_favorites">Tout effacer</string>
+    <string name="clear_favorites_confirmation">Supprimer tous les favoris ?</string>
+    <string name="history_title">Historique</string>
+    <string name="history_empty">Vous n’avez aucun chapitre dans l’historique.</string>
+    <string name="history_error">Impossible de charger l’historique.</string>
+    <string name="clear_history">Tout effacer</string>
+    <string name="clear_history_confirmation">Effacer tout l’historique ?</string>
+    <string name="confirm">Confirmer</string>
+    <string name="cancel">Annuler</string>
+    <string name="bookmark_removed">Favori supprimé</string>
+    <string name="undo">Annuler</string>
+    <string name="remove_favorite">Supprimer le favori</string>
+    <string name="remove_history_item">Supprimer cet historique</string>
 
     <string name="verse_jer_7_7_book">Jérémie</string>
     <string name="verse_jer_7_7_reference">7:7</string>
