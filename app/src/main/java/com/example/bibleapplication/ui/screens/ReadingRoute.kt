@@ -18,6 +18,7 @@ fun ReadingRoute(
     onBackClick: () -> Unit,
     onShareClick: (Verse) -> Unit,
     onCopyClick: (Verse) -> Unit,
+    textScale: Float = 1.0f,
     modifier: Modifier = Modifier
 ) {
     val application = LocalContext.current.applicationContext as BibleApplication
@@ -52,6 +53,7 @@ fun ReadingRoute(
             targetVerse = uiState.targetVerse,
             targetVerseScrollPending = uiState.targetVerseScrollPending,
             onTargetVerseScrollComplete = readingViewModel::onTargetVerseScrollComplete,
+            textScale = textScale,
             modifier = modifier
         )
     }

@@ -27,11 +27,16 @@ fun HistoryListItem(
     onRemove: (HistoryItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val relativeTime = DateUtils.getRelativeTimeSpanString(
-        item.openedAt,
-        System.currentTimeMillis(),
-        DateUtils.MINUTE_IN_MILLIS
-    )
+    val elapsed = System.currentTimeMillis() - item.openedAt
+    val relativeTime = if (elapsed >= 0 && elapsed < DateUtils.MINUTE_IN_MILLIS) {
+        stringResource(R.string.just_now)
+    } else {
+        DateUtils.getRelativeTimeSpanString(
+            item.openedAt,
+            System.currentTimeMillis(),
+            DateUtils.MINUTE_IN_MILLIS
+        ).toString()
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -40,7 +45,7 @@ fun HistoryListItem(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = "${item.bookName} ${item.chapter}")
-            Text(text = relativeTime.toString())
+            Text(text = relativeTime)
         }
         IconButton(onClick = { onRemove(item) }) {
             Icon(

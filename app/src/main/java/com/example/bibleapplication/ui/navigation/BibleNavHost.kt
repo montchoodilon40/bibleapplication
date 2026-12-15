@@ -11,11 +11,15 @@ import com.example.bibleapplication.ui.screens.ReadingRoute
 import com.example.bibleapplication.ui.screens.SearchRoute
 import com.example.bibleapplication.ui.screens.FavoritesRoute
 import com.example.bibleapplication.ui.screens.HistoryRoute
+import com.example.bibleapplication.ui.screens.SettingsRoute
+import com.example.bibleapplication.ui.screens.AboutRoute
+import com.example.bibleapplication.ui.navigation.DrawerDestination
 
 @Composable
 fun BibleNavHost(
     onShareClick: (Verse) -> Unit,
-    onCopyClick: (Verse) -> Unit
+    onCopyClick: (Verse) -> Unit,
+    textScale: Float = 1.0f
 ) {
     val navController = rememberNavController()
     NavHost(
@@ -29,8 +33,25 @@ fun BibleNavHost(
                 },
                 onSearchClick = { navController.navigate(Destination.Search.route) },
                 onFavoritesClick = { navController.navigate(Destination.Favorites.route) },
-                onHistoryClick = { navController.navigate(Destination.History.route) }
+                onHistoryClick = { navController.navigate(Destination.History.route) },
+                onMenuDestinationClick = { destination ->
+                    val route = when (destination) {
+                        DrawerDestination.Books -> Destination.Books.route
+                        DrawerDestination.Search -> Destination.Search.route
+                        DrawerDestination.Favorites -> Destination.Favorites.route
+                        DrawerDestination.History -> Destination.History.route
+                        DrawerDestination.Settings -> Destination.Settings.route
+                        DrawerDestination.About -> Destination.About.route
+                    }
+                    navController.navigate(route)
+                }
             )
+        }
+        composable(Destination.Settings.route) {
+            SettingsRoute(onBackClick = { navController.popBackStack() })
+        }
+        composable(Destination.About.route) {
+            AboutRoute(onBackClick = { navController.popBackStack() })
         }
         composable(Destination.Favorites.route) {
             FavoritesRoute(
@@ -83,6 +104,9 @@ fun BibleNavHost(
                         )
                     }
                     navController.navigate(route)
+                },
+                onBookClick = { bookId ->
+                    navController.navigate(Destination.Chapters.createRoute(bookId))
                 }
             )
         }
@@ -111,7 +135,8 @@ fun BibleNavHost(
                 backStackEntry = backStackEntry,
                 onBackClick = { navController.popBackStack() },
                 onShareClick = onShareClick,
-                onCopyClick = onCopyClick
+                onCopyClick = onCopyClick,
+                textScale = textScale
             )
         }
     }

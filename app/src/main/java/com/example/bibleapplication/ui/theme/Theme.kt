@@ -10,17 +10,26 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import com.example.bibleapplication.data.settings.ThemeMode
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
     secondary = PurpleGrey80,
-    tertiary = Pink80
+    tertiary = Pink80,
+    surface = BarDark,
+    onSurface = OnBarDark,
+    surfaceContainer = BarDark,
+    onSurfaceVariant = OnBarDark
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = Purple40,
     secondary = PurpleGrey40,
-    tertiary = Pink40
+    tertiary = Pink40,
+    surface = BarLight,
+    onSurface = OnBarLight,
+    surfaceContainer = BarLight,
+    onSurfaceVariant = OnBarLight
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
@@ -36,7 +45,6 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun BibleapplicationTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
@@ -45,7 +53,6 @@ fun BibleapplicationTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
@@ -53,6 +60,24 @@ fun BibleapplicationTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
+        content = content
+    )
+}
+
+@Composable
+fun BibleapplicationTheme(
+    themeMode: ThemeMode,
+    dynamicColor: Boolean = false,
+    content: @Composable () -> Unit
+) {
+    val systemDark = isSystemInDarkTheme()
+    BibleapplicationTheme(
+        darkTheme = when (themeMode) {
+            ThemeMode.SYSTEM -> systemDark
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
+        },
+        dynamicColor = dynamicColor,
         content = content
     )
 }

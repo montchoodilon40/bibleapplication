@@ -3,6 +3,9 @@ package com.example.bibleapplication.ui.molecules
 import androidx.compose.material3.Tab
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -14,7 +17,11 @@ fun TestamentSelector(
     selectedIndex: Int,
     onSelectionChanged: (Int) -> Unit
 ) {
-    PrimaryTabRow(selectedTabIndex = selectedIndex) {
+    PrimaryTabRow(
+        selectedTabIndex = selectedIndex,
+        modifier = Modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
+    ) {
         listOf(
             R.string.old_testament,
             R.string.new_testament

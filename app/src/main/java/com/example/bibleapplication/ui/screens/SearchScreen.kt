@@ -4,10 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CenterAlignedTopAppBar
+import com.example.bibleapplication.ui.components.BibleTopBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,12 +45,13 @@ fun SearchScreen(
     onRetry: () -> Unit,
     onResultClick: (SearchResult) -> Unit,
     onReferenceClick: (ParsedReference) -> Unit,
+    onBookClick: (Int) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            CenterAlignedTopAppBar(
+            BibleTopBar(
                 title = {
                     SearchTextField(
                         query = query,
@@ -75,6 +77,21 @@ fun SearchScreen(
                 .padding(innerPadding)
         ) {
             when (state) {
+                is SearchUiState.BookOnly -> androidx.compose.material3.Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                        .align(Alignment.TopStart),
+                    onClick = { onBookClick(state.book.position) },
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    Text(
+                        text = stringResource(R.string.search_open_book_format, state.book.name),
+                        modifier = Modifier.padding(16.dp),
+                        style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
                 is SearchUiState.ReferenceOnly -> ReferenceSearchResultItem(
                     reference = state.reference,
                     onClick = onReferenceClick,

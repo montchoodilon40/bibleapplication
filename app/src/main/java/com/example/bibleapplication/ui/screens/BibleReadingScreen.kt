@@ -14,7 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CenterAlignedTopAppBar
+import com.example.bibleapplication.ui.components.BibleTopBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,6 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.runtime.CompositionLocalProvider
 import com.example.bibleapplication.R
 import com.example.bibleapplication.model.Verse
 import com.example.bibleapplication.model.sampleVerses
@@ -52,6 +55,7 @@ fun BibleReadingScreen(
     targetVerse: Int? = null,
     targetVerseScrollPending: Boolean = false,
     onTargetVerseScrollComplete: () -> Unit = {},
+    textScale: Float = 1.0f,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -73,7 +77,7 @@ fun BibleReadingScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            CenterAlignedTopAppBar(
+            BibleTopBar(
                 title = {
                     val firstVerse = verses.firstOrNull()
                     Text(
@@ -109,6 +113,12 @@ fun BibleReadingScreen(
             )
         }
     ) { innerPadding ->
+        CompositionLocalProvider(
+            LocalDensity provides Density(
+                density = LocalDensity.current.density,
+                fontScale = LocalDensity.current.fontScale * textScale
+            )
+        ) {
         LazyColumn(
             state = listState,
             modifier = Modifier
@@ -126,6 +136,7 @@ fun BibleReadingScreen(
                     onShareClick = { onShareClick(verse) },
                     onCopyClick = { onCopyClick(verse) }
                 )
+            }
             }
         }
     }
@@ -149,6 +160,29 @@ private fun BibleReadingScreenPreview() {
             nextBookName = "Genèse",
             onPreviousClick = {},
             onNextClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun BibleReadingScreenLargeTextPreview() {
+    val verses = LocalContext.current.sampleVerses()
+    BibleapplicationTheme {
+        BibleReadingScreen(
+            verses = verses,
+            bookmarkedIds = emptySet(),
+            onBackClick = {},
+            onBookmarkClick = {},
+            onShareClick = {},
+            onCopyClick = {},
+            previous = null,
+            previousBookName = null,
+            next = ChapterRef(1, 2),
+            nextBookName = "Genèse",
+            onPreviousClick = {},
+            onNextClick = {},
+            textScale = 1.5f
         )
     }
 }

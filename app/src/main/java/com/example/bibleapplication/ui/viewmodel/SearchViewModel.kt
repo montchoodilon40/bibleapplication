@@ -48,6 +48,7 @@ class SearchViewModel(
                     flow {
                         val ftsQuery = SearchQueryBuilder.build(text)
                         val reference = parseReference(text)
+                        val book = parseBook(text)
                         val validReference = reference?.takeIf { target ->
                             target.verse == null || repository.getVerse(
                                 target.bookId,
@@ -57,9 +58,9 @@ class SearchViewModel(
                         }
                         if (ftsQuery == null) {
                             emit(
-                                validReference?.let {
-                                    SearchUiState.ReferenceOnly(it)
-                                } ?: SearchUiState.Idle
+                                validReference?.let { SearchUiState.ReferenceOnly(it) }
+                                    ?: book?.let { SearchUiState.BookOnly(it) }
+                                    ?: SearchUiState.Idle
                             )
                             return@flow
                         }
@@ -72,6 +73,8 @@ class SearchViewModel(
                                 SearchUiState.Empty
                             } else if (total == 0 && validReference != null) {
                                 SearchUiState.ReferenceOnly(validReference)
+                            } else if (total == 0 && validReference == null && book != null) {
+                                SearchUiState.BookOnly(book)
                             } else SearchUiState.Results(
                                 items = items,
                                 total = total,
@@ -108,6 +111,9 @@ class SearchViewModel(
 
     private suspend fun parseReference(text: String) =
         ReferenceParser.parse(text, referenceBooks())
+
+    private suspend fun parseBook(text: String) =
+        ReferenceParser.parseBook(text, referenceBooks())
 
     private suspend fun referenceBooks(): List<ReferenceBook> =
         referenceBooksCache ?: repository.getBooks().first()

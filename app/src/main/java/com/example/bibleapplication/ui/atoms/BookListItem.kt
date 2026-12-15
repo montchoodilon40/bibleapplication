@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.bibleapplication.R
@@ -31,7 +32,7 @@ fun BookListItem(
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(text = name, style = MaterialTheme.typography.titleMedium)
             Text(
-                text = stringResource(R.string.chapter_count_format, chapterCount),
+                text = pluralStringResource(R.plurals.chapter_count, chapterCount, chapterCount),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -14,8 +14,16 @@ import com.example.bibleapplication.ui.viewmodel.ReadingViewModelFactory
 import com.example.bibleapplication.ui.viewmodel.SearchViewModelFactory
 import com.example.bibleapplication.ui.viewmodel.FavoritesViewModelFactory
 import com.example.bibleapplication.ui.viewmodel.HistoryViewModelFactory
+import com.example.bibleapplication.ui.viewmodel.SettingsViewModelFactory
+import com.example.bibleapplication.data.settings.SettingsRepository
+import com.example.bibleapplication.data.settings.SettingsRepositoryImpl
 
 class AppContainer(context: Context) {
+    val settingsRepository: SettingsRepository =
+        SettingsRepositoryImpl(context.applicationContext)
+    val settingsViewModelFactory: SettingsViewModelFactory by lazy {
+        SettingsViewModelFactory(settingsRepository)
+    }
     val database: BibleDatabase = BibleDatabase.create(context.applicationContext)
     val userDatabase: UserDatabase = UserDatabase.create(context.applicationContext)
     val bibleRepository: BibleRepository = BibleRepositoryImpl(

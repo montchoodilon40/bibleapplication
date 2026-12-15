@@ -8,6 +8,8 @@ sealed class Destination(val route: String) {
     data object Search : Destination("search")
     data object Favorites : Destination("favorites")
     data object History : Destination("history")
+    data object Settings : Destination("settings")
+    data object About : Destination("about")
 
     data object Chapters : Destination("chapters/{bookId}") {
         fun createRoute(bookId: Int): String = "chapters/$bookId"

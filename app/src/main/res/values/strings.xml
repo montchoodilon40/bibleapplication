@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Bible App</string>
+    <string name="app_title">La Sainte Bible</string>
     <string name="reading_screen_title">Bible App</string>
     <string name="reading_title_format">%1$s %2$s</string>
     <string name="reading_error_message">Impossible de charger ce chapitre.</string>
@@ -9,6 +10,12 @@
     <string name="old_testament">Ancien Testament</string>
     <string name="new_testament">Nouveau Testament</string>
     <string name="chapter_count_format">%1$d chapitres</string>
+    <plurals name="chapter_count">
+        <item quantity="one">%1$d chapitre</item>
+        <item quantity="other">%1$d chapitres</item>
+    </plurals>
+    <string name="search_open_book_format">Ouvrir le livre %1$s</string>
+    <string name="just_now">À l\'instant</string>
     <string name="books_error_message">Impossible de charger les livres.</string>
     <string name="chapters_error_message">Impossible de charger ce livre.</string>
     <string name="navigate_back">Retour</string>
@@ -23,6 +30,26 @@
     <string name="search_empty">Aucun résultat.</string>
     <string name="search_results_limited">Affichage limité aux 200 premiers résultats.</string>
     <string name="open_search">Rechercher</string>
+    <string name="open_menu">Ouvrir le menu</string>
+    <string name="settings_title">Paramètres</string>
+    <string name="theme_label">Thème</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="text_size_label">Taille du texte</string>
+    <string name="reset_settings">Réinitialiser</string>
+    <string name="settings_preview_text">Car Dieu a tant aimé le monde.</string>
+    <string name="drawer_books">Livres</string>
+    <string name="drawer_search">Rechercher</string>
+    <string name="drawer_favorites">Favoris</string>
+    <string name="drawer_history">Historique</string>
+    <string name="drawer_settings">Paramètres</string>
+    <string name="drawer_about">À propos</string>
+    <string name="about_title">À propos</string>
+    <string name="about_version_format">Version %1$s</string>
+    <string name="about_bible_text">Texte biblique : Louis Segond 1910, domaine public</string>
+    <string name="about_data_source">Source des données : fichier biblique fourni avec l’application.</string>
+    <string name="about_presentation">Une application simple pour lire, rechercher et conserver vos versets favoris.</string>
     <string name="search_result_reference_format">%1$s %2$d:%3$d</string>
     <string name="search_open_chapter_format">Aller à %1$s %2$d</string>
     <string name="search_open_verse_format">Aller à %1$s %2$d:%3$d</string>

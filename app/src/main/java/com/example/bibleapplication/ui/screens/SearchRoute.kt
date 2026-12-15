@@ -22,6 +22,7 @@ fun SearchRoute(
     onBackClick: () -> Unit,
     onResultClick: (SearchResult) -> Unit,
     onReferenceClick: (ParsedReference) -> Unit,
+    onBookClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val application = LocalContext.current.applicationContext as BibleApplication
@@ -49,6 +50,7 @@ fun SearchRoute(
         onRetry = searchViewModel::retry,
         onResultClick = onResultClick,
         onReferenceClick = onReferenceClick,
+        onBookClick = onBookClick,
         modifier = modifier
     )
 }

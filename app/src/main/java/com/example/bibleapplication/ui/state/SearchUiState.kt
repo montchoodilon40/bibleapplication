@@ -3,6 +3,7 @@ package com.example.bibleapplication.ui.state
 import androidx.annotation.StringRes
 import com.example.bibleapplication.model.SearchResult
 import com.example.bibleapplication.ui.search.ParsedReference
+import com.example.bibleapplication.ui.search.ReferenceBook
 
 sealed interface SearchUiState {
     data object Idle : SearchUiState
@@ -10,6 +11,9 @@ sealed interface SearchUiState {
 
     data class ReferenceOnly(
         val reference: ParsedReference
+    ) : SearchUiState
+    data class BookOnly(
+        val book: ReferenceBook
     ) : SearchUiState
 
     data class Results(
