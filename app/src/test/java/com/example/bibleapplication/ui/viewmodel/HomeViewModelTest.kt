@@ -35,8 +35,10 @@ class HomeViewModelTest {
         val viewModel = HomeViewModel(
             FakeBibleRepository(),
             userRepository,
-            clock = { 1_700_000_000_000L }
+            clock = { 1_700_000_000_000L },
+            ioDispatcher = Dispatchers.Main
         )
+        viewModel.refresh()
         advanceUntilIdle()
 
         assertTrue(viewModel.uiState.value.dailyVerse is DailyVerseSection.Success)
@@ -50,8 +52,10 @@ class HomeViewModelTest {
         val viewModel = HomeViewModel(
             FakeBibleRepository(failDaily = true),
             FakeUserDataRepository(),
-            clock = { 1_700_000_000_000L }
+            clock = { 1_700_000_000_000L },
+            ioDispatcher = Dispatchers.Main
         )
+        viewModel.refresh()
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value.dailyVerse is DailyVerseSection.Error)
         assertTrue(viewModel.uiState.value.lastRead is LastReadSection.None)
@@ -64,8 +68,10 @@ class HomeViewModelTest {
         val viewModel = HomeViewModel(
             FakeBibleRepository(),
             userRepository,
-            clock = { now }
+            clock = { now },
+            ioDispatcher = Dispatchers.Main
         )
+        viewModel.refresh()
         advanceUntilIdle()
         val first = (viewModel.uiState.value.dailyVerse as DailyVerseSection.Success).verse
         viewModel.toggleBookmark()

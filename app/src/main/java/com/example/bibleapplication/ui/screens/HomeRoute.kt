@@ -20,6 +20,7 @@ import com.example.bibleapplication.BibleApplication
 import com.example.bibleapplication.model.Verse
 import com.example.bibleapplication.ui.components.BibleDrawerContent
 import com.example.bibleapplication.ui.navigation.DrawerDestination
+import com.example.bibleapplication.ui.navigation.NavLatency
 import com.example.bibleapplication.ui.viewmodel.HomeViewModel
 import kotlinx.coroutines.launch
 
@@ -47,7 +48,10 @@ fun HomeRoute(
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.refresh()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                NavLatency.log("Home first active composition after navigation")
+                viewModel.refresh()
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }

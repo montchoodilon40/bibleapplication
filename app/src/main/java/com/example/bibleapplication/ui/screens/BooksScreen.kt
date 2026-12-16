@@ -32,7 +32,7 @@ fun BooksScreen(
     onSearchClick: () -> Unit,
     onFavoritesClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
-    onBackClick: () -> Unit = {},
+    onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -86,7 +86,8 @@ private fun BooksScreenOldTestamentPreview() {
             selectedTestament = 0,
             onTestamentSelected = {},
             onBookClick = {},
-            onSearchClick = {}
+            onSearchClick = {},
+            onBackClick = {}
         )
     }
 }
@@ -100,7 +101,8 @@ private fun BooksScreenNewTestamentPreview() {
             selectedTestament = 1,
             onTestamentSelected = {},
             onBookClick = {},
-            onSearchClick = {}
+            onSearchClick = {},
+            onBackClick = {}
         )
     }
 }

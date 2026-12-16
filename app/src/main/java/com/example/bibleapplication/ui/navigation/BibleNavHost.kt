@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavHostController
 import com.example.bibleapplication.model.Verse
 import com.example.bibleapplication.ui.screens.BooksRoute
 import com.example.bibleapplication.ui.screens.ChaptersRoute
@@ -39,16 +40,10 @@ fun BibleNavHost(
                         DrawerDestination.Settings -> Destination.Settings.route
                         DrawerDestination.About -> Destination.About.route
                     }
-                    navController.navigate(route) {
-                        launchSingleTop = true
-                        popUpTo(Destination.Home.route) { saveState = true }
-                        restoreState = true
-                    }
+                    navController.navigateToTopLevel(route)
                 },
                 onSearchClick = {
-                    navController.navigate(Destination.Search.route) {
-                        launchSingleTop = true
-                    }
+                    navController.navigateToTopLevel(Destination.Search.route)
                 },
                 onDailyVerseClick = { verse ->
                     navController.navigate(
@@ -68,10 +63,10 @@ fun BibleNavHost(
                     navController.navigate(Destination.Reading.createRoute(1, 1))
                 },
                 onBooksClick = {
-                    navController.navigate(Destination.Books.route)
+                    navController.navigateToTopLevel(Destination.Books.route)
                 },
                 onFavoritesClick = {
-                    navController.navigate(Destination.Favorites.route)
+                    navController.navigateToTopLevel(Destination.Favorites.route)
                 },
                 onShareClick = onShareClick,
                 onCopyClick = onCopyClick
@@ -82,9 +77,21 @@ fun BibleNavHost(
                 onBookClick = { bookId ->
                     navController.navigate(Destination.Chapters.createRoute(bookId))
                 },
-                onSearchClick = { navController.navigate(Destination.Search.route) },
-                onFavoritesClick = { navController.navigate(Destination.Favorites.route) },
-                onHistoryClick = { navController.navigate(Destination.History.route) },
+                onSearchClick = {
+                    navController.navigate(Destination.Search.route) {
+                        launchSingleTop = true
+                    }
+                },
+                onFavoritesClick = {
+                    navController.navigate(Destination.Favorites.route) {
+                        launchSingleTop = true
+                    }
+                },
+                onHistoryClick = {
+                    navController.navigate(Destination.History.route) {
+                        launchSingleTop = true
+                    }
+                },
                 onMenuDestinationClick = { destination ->
                     val route = when (destination) {
                         DrawerDestination.Home -> Destination.Home.route
@@ -95,7 +102,12 @@ fun BibleNavHost(
                         DrawerDestination.Settings -> Destination.Settings.route
                         DrawerDestination.About -> Destination.About.route
                     }
-                    navController.navigate(route)
+                    navController.navigateToTopLevel(route)
+                },
+                onBackClick = {
+                    NavLatency.log("Books toolbar back clicked")
+                    val popped = navController.popBackStack()
+                    NavLatency.log("Books popBackStack completed success=$popped")
                 }
             )
         }
@@ -191,6 +203,14 @@ fun BibleNavHost(
                 textScale = textScale
             )
         }
+    }
+}
+
+private fun NavHostController.navigateToTopLevel(route: String) {
+    navigate(route) {
+        launchSingleTop = true
+        popUpTo(Destination.Home.route) { saveState = true }
+        restoreState = true
     }
 }
 

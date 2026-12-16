@@ -22,7 +22,7 @@ fun BooksRoute(
     onSearchClick: () -> Unit,
     onFavoritesClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
-    onBackClick: () -> Unit = {},
+    onBackClick: () -> Unit,
     onMenuDestinationClick: (DrawerDestination) -> Unit = {},
     modifier: Modifier = Modifier
 ) {

@@ -8,15 +8,15 @@ import androidx.compose.runtime.Composable
 import com.example.bibleapplication.data.settings.ThemeMode
 import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
+internal val DarkColorScheme = darkColorScheme(
     primary = Color(0xFFFFB59B),
     onPrimary = Color(0xFF5B1F06),
     primaryContainer = Color(0xFF7A3416),
     onPrimaryContainer = Color(0xFFFFDBCB),
-    secondary = Color(0xFFE7BDAE),
-    onSecondary = Color(0xFF442A1F),
-    secondaryContainer = Color(0xFF5D4034),
-    onSecondaryContainer = Color(0xFFFFDBCF),
+    secondary = Color(0xFFA9C8E8),
+    onSecondary = Color(0xFF0A2F4D),
+    secondaryContainer = Color(0xFF284B69),
+    onSecondaryContainer = Color(0xFFD7E6F4),
     tertiary = Color(0xFFD9C78F),
     onTertiary = Color(0xFF3A2F05),
     tertiaryContainer = Color(0xFF52461A),
@@ -33,19 +33,22 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainer = Color(0xFF28211E),
     surfaceContainerHigh = Color(0xFF322B27),
     surfaceContainerHighest = Color(0xFF3D3531),
+    surfaceDim = Color(0xFF141414),
+    surfaceContainerLowest = Color(0xFF0F0F0F),
     error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005)
+    onError = Color(0xFF690005),
+    inversePrimary = Color(0xFFFFB59B)
 )
 
-private val LightColorScheme = lightColorScheme(
+internal val LightColorScheme = lightColorScheme(
     primary = Color(0xFF9A4A2B),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFDBCB),
     onPrimaryContainer = Color(0xFF3B1707),
-    secondary = Color(0xFF77574B),
+    secondary = Color(0xFF3F6A8C),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFF3DDD3),
-    onSecondaryContainer = Color(0xFF2C1710),
+    secondaryContainer = Color(0xFFD7E6F4),
+    onSecondaryContainer = Color(0xFF0C2A42),
     tertiary = Color(0xFF6B5E2F),
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFFF5E3A8),
@@ -63,7 +66,8 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainerHigh = Color(0xFFF6E5DC),
     surfaceContainerHighest = Color(0xFFF0DFD6),
     error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF)
+    onError = Color(0xFFFFFFFF),
+    inversePrimary = Color(0xFF9A4A2B)
 )
 
 @Composable

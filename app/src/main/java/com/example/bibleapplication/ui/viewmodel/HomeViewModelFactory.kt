@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.bibleapplication.data.repository.BibleRepository
 import com.example.bibleapplication.data.repository.UserDataRepository
+import com.example.bibleapplication.ui.navigation.NavLatency
 
 class HomeViewModelFactory(
     private val bibleRepository: BibleRepository,
@@ -14,6 +15,10 @@ class HomeViewModelFactory(
             throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
         @Suppress("UNCHECKED_CAST")
-        return HomeViewModel(bibleRepository, userDataRepository) as T
+        return HomeViewModel(
+            bibleRepository,
+            userDataRepository,
+            latencyLogger = NavLatency::log
+        ) as T
     }
 }
