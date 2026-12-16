@@ -25,8 +25,14 @@ class MainActivityLaunchTest {
     @Test
     fun navigationBooksPsalmsChapter23() {
         composeRule.onNodeWithText(
-            composeRule.activity.getString(R.string.books_title)
+            composeRule.activity.getString(R.string.app_title)
         ).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(
+            composeRule.activity.getString(R.string.open_menu)
+        ).performClick()
+        composeRule.onNodeWithText(
+            composeRule.activity.getString(R.string.drawer_books)
+        ).performClick()
 
         composeRule.onNode(hasScrollAction())
             .performScrollToNode(hasText("Psaumes"))
@@ -52,8 +58,14 @@ class MainActivityLaunchTest {
     @Test
     fun navigationGenesis50ThenNextShowsExodusOne() {
         composeRule.onNodeWithText(
-            composeRule.activity.getString(R.string.books_title)
+            composeRule.activity.getString(R.string.app_title)
         ).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(
+            composeRule.activity.getString(R.string.open_menu)
+        ).performClick()
+        composeRule.onNodeWithText(
+            composeRule.activity.getString(R.string.drawer_books)
+        ).performClick()
 
         composeRule.onNode(hasScrollAction())
             .performScrollToNode(hasText("Genèse"))

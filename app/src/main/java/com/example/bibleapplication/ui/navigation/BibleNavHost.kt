@@ -14,6 +14,7 @@ import com.example.bibleapplication.ui.screens.HistoryRoute
 import com.example.bibleapplication.ui.screens.SettingsRoute
 import com.example.bibleapplication.ui.screens.AboutRoute
 import com.example.bibleapplication.ui.navigation.DrawerDestination
+import com.example.bibleapplication.ui.screens.HomeRoute
 
 @Composable
 fun BibleNavHost(
@@ -24,8 +25,58 @@ fun BibleNavHost(
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = Destination.Books.route
+        startDestination = Destination.Home.route
     ) {
+        composable(Destination.Home.route) {
+            HomeRoute(
+                onMenuDestinationClick = { destination ->
+                    val route = when (destination) {
+                        DrawerDestination.Home -> Destination.Home.route
+                        DrawerDestination.Books -> Destination.Books.route
+                        DrawerDestination.Search -> Destination.Search.route
+                        DrawerDestination.Favorites -> Destination.Favorites.route
+                        DrawerDestination.History -> Destination.History.route
+                        DrawerDestination.Settings -> Destination.Settings.route
+                        DrawerDestination.About -> Destination.About.route
+                    }
+                    navController.navigate(route) {
+                        launchSingleTop = true
+                        popUpTo(Destination.Home.route) { saveState = true }
+                        restoreState = true
+                    }
+                },
+                onSearchClick = {
+                    navController.navigate(Destination.Search.route) {
+                        launchSingleTop = true
+                    }
+                },
+                onDailyVerseClick = { verse ->
+                    navController.navigate(
+                        Destination.Reading.createRoute(
+                            verse.bookPosition,
+                            verse.chapter,
+                            verse.verse
+                        )
+                    )
+                },
+                onContinueClick = { bookPosition, chapter ->
+                    navController.navigate(
+                        Destination.Reading.createRoute(bookPosition, chapter)
+                    )
+                },
+                onStartReadingClick = {
+                    navController.navigate(Destination.Reading.createRoute(1, 1))
+                },
+                onBooksClick = {
+                    navController.navigate(Destination.Books.route)
+                },
+                onFavoritesClick = {
+                    navController.navigate(Destination.Favorites.route)
+                },
+                onShareClick = onShareClick,
+                onCopyClick = onCopyClick
+            )
+        }
         composable(Destination.Books.route) {
             BooksRoute(
                 onBookClick = { bookId ->
@@ -36,6 +87,7 @@ fun BibleNavHost(
                 onHistoryClick = { navController.navigate(Destination.History.route) },
                 onMenuDestinationClick = { destination ->
                     val route = when (destination) {
+                        DrawerDestination.Home -> Destination.Home.route
                         DrawerDestination.Books -> Destination.Books.route
                         DrawerDestination.Search -> Destination.Search.route
                         DrawerDestination.Favorites -> Destination.Favorites.route

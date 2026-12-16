@@ -105,3 +105,17 @@ private fun FavoritesScreenEmptyPreview() {
         FavoritesScreen(FavoritesUiState.Empty, SnackbarHostState(), {}, {}, {}, {})
     }
 }
+
+@Preview(showBackground = true)
+@Composable
+private fun FavoritesScreenDarkPreview() {
+    BibleapplicationTheme(darkTheme = true, dynamicColor = false) {
+        FavoritesScreen(
+            FavoritesUiState.Success(
+                listOf(FavoriteItem(43, 3, 16, "Jean 3:16", "Car Dieu a tant aimé le monde."))
+            ),
+            SnackbarHostState(),
+            {}, {}, {}, {}
+        )
+    }
+}

@@ -4,6 +4,7 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 
 sealed class Destination(val route: String) {
+    data object Home : Destination("home")
     data object Books : Destination("books")
     data object Search : Destination("search")
     data object Favorites : Destination("favorites")

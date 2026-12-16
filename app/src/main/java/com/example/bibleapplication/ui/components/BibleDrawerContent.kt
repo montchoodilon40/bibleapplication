@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
@@ -30,6 +31,7 @@ fun BibleDrawerContent(
     modifier: Modifier = Modifier
 ) {
     val items = listOf(
+        DrawerDestination.Home to (R.string.drawer_home to Icons.Default.Home),
         DrawerDestination.Books to (R.string.drawer_books to Icons.Default.Book),
         DrawerDestination.Search to (R.string.drawer_search to Icons.Default.Search),
         DrawerDestination.Favorites to (R.string.drawer_favorites to Icons.Default.Star),

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Bible App</string>
+    <string name="app_name"> Sainte Bible</string>
     <string name="app_title">La Sainte Bible</string>
     <string name="reading_screen_title">Bible App</string>
     <string name="reading_title_format">%1$s %2$s</string>
@@ -16,6 +16,12 @@
     </plurals>
     <string name="search_open_book_format">Ouvrir le livre %1$s</string>
     <string name="just_now">À l\'instant</string>
+    <string name="relative_one_minute">Il y a 1 minute</string>
+    <string name="relative_minutes">Il y a %1$d minutes</string>
+    <string name="relative_one_hour">Il y a 1 heure</string>
+    <string name="relative_hours">Il y a %1$d heures</string>
+    <string name="relative_one_day">Il y a 1 jour</string>
+    <string name="relative_days">Il y a %1$d jours</string>
     <string name="books_error_message">Impossible de charger les livres.</string>
     <string name="chapters_error_message">Impossible de charger ce livre.</string>
     <string name="navigate_back">Retour</string>
@@ -50,6 +56,16 @@
     <string name="about_bible_text">Texte biblique : Louis Segond 1910, domaine public</string>
     <string name="about_data_source">Source des données : fichier biblique fourni avec l’application.</string>
     <string name="about_presentation">Une application simple pour lire, rechercher et conserver vos versets favoris.</string>
+    <string name="daily_verse_title">Verset du jour</string>
+    <string name="continue_reading_title">Continuer la lecture</string>
+    <string name="continue_reading_action">Continuer</string>
+    <string name="welcome_title">Bienvenue</string>
+    <string name="start_reading">Commencer la lecture</string>
+    <string name="quick_access_title">Accès rapides</string>
+    <string name="quick_books">Livres</string>
+    <string name="quick_search">Rechercher</string>
+    <string name="quick_favorites">Favoris</string>
+    <string name="drawer_home">Accueil</string>
     <string name="search_result_reference_format">%1$s %2$d:%3$d</string>
     <string name="search_open_chapter_format">Aller à %1$s %2$d</string>
     <string name="search_open_verse_format">Aller à %1$s %2$d:%3$d</string>

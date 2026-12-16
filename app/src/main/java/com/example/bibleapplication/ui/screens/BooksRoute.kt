@@ -14,16 +14,7 @@ import com.example.bibleapplication.ui.components.ReadingFeedbackContent
 import com.example.bibleapplication.ui.state.BooksUiState
 import com.example.bibleapplication.ui.state.ReadingUiState
 import com.example.bibleapplication.ui.viewmodel.BooksViewModel
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.rememberDrawerState
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
-import androidx.activity.compose.BackHandler
-import com.example.bibleapplication.ui.components.BibleDrawerContent
 import com.example.bibleapplication.ui.navigation.DrawerDestination
-import kotlinx.coroutines.launch
 
 @Composable
 fun BooksRoute(
@@ -31,6 +22,7 @@ fun BooksRoute(
     onSearchClick: () -> Unit,
     onFavoritesClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
+    onBackClick: () -> Unit = {},
     onMenuDestinationClick: (DrawerDestination) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -53,29 +45,7 @@ fun BooksRoute(
             onRetry = booksViewModel::loadBooks,
             modifier = modifier
         )
-        is BooksUiState.Success -> {
-            val drawerState = rememberDrawerState(DrawerValue.Closed)
-            val scope = rememberCoroutineScope()
-            BackHandler(enabled = drawerState.isOpen) {
-                scope.launch { drawerState.close() }
-            }
-            ModalNavigationDrawer(
-                drawerState = drawerState,
-                drawerContent = {
-                    androidx.compose.material3.ModalDrawerSheet {
-                        BibleDrawerContent(
-                            active = DrawerDestination.Books,
-                            onDestinationClick = { destination ->
-                                scope.launch {
-                                    drawerState.close()
-                                    onMenuDestinationClick(destination)
-                                }
-                            }
-                        )
-                    }
-                }
-            ) {
-                BooksScreen(
+        is BooksUiState.Success -> BooksScreen(
                     books = if (selectedTestament == OLD_TESTAMENT_INDEX) {
                         currentState.oldTestament
                     } else {
@@ -87,11 +57,9 @@ fun BooksRoute(
                     onSearchClick = onSearchClick,
                     onFavoritesClick = onFavoritesClick,
                     onHistoryClick = onHistoryClick,
-                    onMenuClick = { scope.launch { drawerState.open() } },
+                    onBackClick = onBackClick,
                     modifier = modifier
                 )
-            }
-        }
     }
 }
 

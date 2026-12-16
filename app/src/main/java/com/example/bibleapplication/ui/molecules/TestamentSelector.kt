@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.example.bibleapplication.ui.theme.BarLight
+import com.example.bibleapplication.ui.theme.BarDark
+import com.example.bibleapplication.ui.theme.PageLight
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.bibleapplication.R
 import com.example.bibleapplication.ui.theme.BibleapplicationTheme
@@ -20,7 +23,7 @@ fun TestamentSelector(
     PrimaryTabRow(
         selectedTabIndex = selectedIndex,
         modifier = Modifier.fillMaxWidth(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
+        containerColor = if (MaterialTheme.colorScheme.background == PageLight) BarLight else BarDark
     ) {
         listOf(
             R.string.old_testament,
