@@ -6,9 +6,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.bibleapplication.R
 import com.example.bibleapplication.data.settings.AppSettings
 import com.example.bibleapplication.ui.theme.BibleapplicationTheme
 
@@ -20,7 +18,6 @@ fun TextScaleSlider(
 ) {
     val index = AppSettings.allowedTextScales.indexOf(scale).coerceAtLeast(0)
     Column(modifier = modifier) {
-        Text(stringResource(R.string.settings_preview_text))
         Slider(
             value = index.toFloat(),
             onValueChange = { onScaleChanged(AppSettings.allowedTextScales[it.toInt().coerceIn(0, 4)]) },

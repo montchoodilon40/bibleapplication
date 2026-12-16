@@ -47,6 +47,29 @@ class FakeUserDataRepository : UserDataRepository {
         else addBookmark(bookPosition, chapter, verse)
     }
 
+    override suspend fun toggleBookmarks(
+        bookPosition: Int,
+        chapter: Int,
+        verses: Set<Int>
+    ) {
+        if (verses.isEmpty()) return
+        val matching = bookmarks.value.filter {
+            it.bookPosition == bookPosition && it.chapter == chapter && it.verse in verses
+        }
+        val current = matching.map { it.verse }.toSet()
+        bookmarks.value = if (current.containsAll(verses)) {
+            bookmarks.value.filterNot {
+                it.bookPosition == bookPosition && it.chapter == chapter && it.verse in verses
+            }
+        } else {
+            val now = System.currentTimeMillis()
+            bookmarks.value + verses.asSequence()
+                .filterNot { it in current }
+                .map { BookmarkEntity(bookPosition, chapter, it, now) }
+                .toList()
+        }
+    }
+
     override suspend fun clearBookmarks() {
         bookmarks.value = emptyList()
     }

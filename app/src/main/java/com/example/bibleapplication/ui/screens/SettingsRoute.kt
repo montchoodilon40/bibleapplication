@@ -25,6 +25,7 @@ fun SettingsRoute(
         onThemeChanged = viewModel::setThemeMode,
         onScaleChanged = viewModel::setTextScale,
         onReset = viewModel::reset,
+        onReadingModeChanged = viewModel::setReadingMode,
         modifier = modifier
     )
 }

@@ -10,6 +10,7 @@ interface UserDataRepository {
     suspend fun addBookmark(bookPosition: Int, chapter: Int, verse: Int)
     suspend fun removeBookmark(bookPosition: Int, chapter: Int, verse: Int)
     suspend fun toggleBookmark(bookPosition: Int, chapter: Int, verse: Int)
+    suspend fun toggleBookmarks(bookPosition: Int, chapter: Int, verses: Set<Int>)
     suspend fun clearBookmarks()
     fun observeHistory(limit: Int = 100): Flow<List<HistoryEntity>>
     suspend fun recordChapterOpened(bookPosition: Int, chapter: Int)

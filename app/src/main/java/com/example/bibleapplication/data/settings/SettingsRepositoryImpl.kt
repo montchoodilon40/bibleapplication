@@ -25,7 +25,11 @@ class SettingsRepositoryImpl(context: Context) : SettingsRepository {
                 val scale = AppSettings.normalizeTextScale(
                     preferences[TEXT_SCALE] ?: 1.0f
                 )
-                AppSettings(theme, scale)
+                AppSettings(
+                    themeMode = theme,
+                    textScale = scale,
+                    readingMode = readingModeFromStoredValue(preferences[READING_MODE])
+                )
             }
 
     override suspend fun setThemeMode(themeMode: ThemeMode) {
@@ -40,15 +44,28 @@ class SettingsRepositoryImpl(context: Context) : SettingsRepository {
         }
     }
 
+    override suspend fun setReadingMode(readingMode: ReadingMode) {
+        dataStore.edit { preferences ->
+            preferences[READING_MODE] = readingMode.name
+        }
+    }
+
     override suspend fun resetToDefaults() {
         dataStore.edit { preferences ->
             preferences[THEME_MODE] = ThemeMode.SYSTEM.name
             preferences[TEXT_SCALE] = 1.0f
+            preferences[READING_MODE] = ReadingMode.CARDS.name
         }
     }
 
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val TEXT_SCALE = floatPreferencesKey("text_scale")
+        val READING_MODE = stringPreferencesKey("reading_mode")
     }
 }
+
+internal fun readingModeFromStoredValue(value: String?): ReadingMode =
+    value?.let { storedValue ->
+        runCatching { ReadingMode.valueOf(storedValue) }.getOrDefault(ReadingMode.CARDS)
+    } ?: ReadingMode.CARDS

@@ -3,8 +3,9 @@ package com.example.bibleapplication.ui.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import com.example.bibleapplication.R
 import com.example.bibleapplication.data.local.BookEntity
-import com.example.bibleapplication.data.repository.BibleRepository
+import com.example.bibleapplication.data.formatting.ShareVerse
 import com.example.bibleapplication.data.repository.FakeUserDataRepository
+import com.example.bibleapplication.data.repository.BibleRepository
 import com.example.bibleapplication.model.Verse
 import com.example.bibleapplication.model.SearchResult
 import com.example.bibleapplication.ui.state.ReadingUiState
@@ -285,6 +286,139 @@ class ReadingViewModelTest {
         assertTrue(userRepository.history.value.isEmpty())
     }
 
+    @Test
+    fun verseSelectionTogglesAndClearsWhenEmpty() = runTest {
+        val repository = readyBibleRepository(testVerse(16), testVerse(17))
+        val viewModel = ReadingViewModel(savedStateHandle(), repository)
+        advanceUntilIdle()
+        val first = testVerse(16)
+        val second = testVerse(17)
+
+        viewModel.onVerseLongPress(first)
+        viewModel.onVerseLongPress(second)
+        assertEquals(setOf(16, 17), viewModel.selectedVerseNumbers.value)
+
+        viewModel.onVerseToggle(first)
+        assertEquals(setOf(17), viewModel.selectedVerseNumbers.value)
+        viewModel.onVerseToggle(second)
+        assertTrue(viewModel.selectedVerseNumbers.value.isEmpty())
+        assertEquals(emptyList<Int>(), viewModel.selectedVerseNumbers.value.toList())
+    }
+
+    @Test
+    fun selectionSurvivesRecreatingViewModelWithSameSavedStateHandle() = runTest {
+        val handle = savedStateHandle()
+        val firstViewModel = ReadingViewModel(
+            handle,
+            readyBibleRepository(testVerse(16), testVerse(17))
+        )
+        advanceUntilIdle()
+        firstViewModel.onVerseLongPress(testVerse(16))
+        firstViewModel.onVerseLongPress(testVerse(17))
+
+        val recreated = ReadingViewModel(
+            handle,
+            readyBibleRepository(testVerse(16), testVerse(17))
+        )
+        assertEquals(setOf(16, 17), recreated.selectedVerseNumbers.value)
+    }
+
+    @Test
+    fun selectionClearsWhenChapterChangesOrScreenExits() = runTest {
+        val viewModel = ReadingViewModel(
+            savedStateHandle(),
+            readyBibleRepository(testVerse(16), testVerse(17))
+        )
+        advanceUntilIdle()
+        viewModel.onVerseLongPress(testVerse(16))
+
+        viewModel.onNextClick()
+        advanceUntilIdle()
+        assertTrue(viewModel.selectedVerseNumbers.value.isEmpty())
+        viewModel.onVerseLongPress(testVerse(16))
+        assertEquals(setOf(16), viewModel.selectedVerseNumbers.value)
+        viewModel.onScreenExit()
+        assertTrue(viewModel.selectedVerseNumbers.value.isEmpty())
+    }
+
+    @Test
+    fun groupedBookmarkActionAddsAllWhenNoneAreBookmarked() = runTest {
+        val userRepository = FakeUserDataRepository()
+        val viewModel = ReadingViewModel(
+            savedStateHandle(),
+            readyBibleRepository(testVerse(16), testVerse(17)),
+            userRepository
+        )
+        advanceUntilIdle()
+        viewModel.onVerseLongPress(testVerse(16))
+        viewModel.onVerseLongPress(testVerse(17))
+
+        viewModel.toggleSelectedBookmarks()
+        advanceUntilIdle()
+
+        assertEquals(setOf(16, 17), userRepository.bookmarks.value.map { it.verse }.toSet())
+    }
+
+    @Test
+    fun groupedBookmarkActionRemovesAllWhenAllAreBookmarked() = runTest {
+        val userRepository = FakeUserDataRepository()
+        userRepository.addBookmark(1, 1, 16)
+        userRepository.addBookmark(1, 1, 17)
+        val viewModel = ReadingViewModel(
+            savedStateHandle(),
+            readyBibleRepository(testVerse(16), testVerse(17)),
+            userRepository
+        )
+        advanceUntilIdle()
+        viewModel.onVerseLongPress(testVerse(16))
+        viewModel.onVerseLongPress(testVerse(17))
+
+        viewModel.toggleSelectedBookmarks()
+        advanceUntilIdle()
+
+        assertTrue(userRepository.bookmarks.value.isEmpty())
+    }
+
+    @Test
+    fun groupedBookmarkActionAddsOnlyMissingFromMixedSelection() = runTest {
+        val userRepository = FakeUserDataRepository()
+        userRepository.addBookmark(1, 1, 16)
+        val viewModel = ReadingViewModel(
+            savedStateHandle(),
+            readyBibleRepository(testVerse(16), testVerse(17)),
+            userRepository
+        )
+        advanceUntilIdle()
+        viewModel.onVerseLongPress(testVerse(16))
+        viewModel.onVerseLongPress(testVerse(17))
+
+        viewModel.toggleSelectedBookmarks()
+        advanceUntilIdle()
+
+        assertEquals(setOf(16, 17), userRepository.bookmarks.value.map { it.verse }.toSet())
+        assertEquals(2, userRepository.bookmarks.value.size)
+    }
+
+    @Test
+    fun selectedVersesBuildCopyAndShareTextWithFormattedReference() = runTest {
+        val viewModel = ReadingViewModel(
+            savedStateHandle(),
+            readyBibleRepository(testVerse(16, "Texte A"), testVerse(17, "Texte B"))
+        )
+        advanceUntilIdle()
+        viewModel.onVerseLongPress(testVerse(16))
+        viewModel.onVerseLongPress(testVerse(17))
+
+        assertEquals(
+            "16 Texte A\n17 Texte B\n— Genèse 1:16-17 (Louis Segond 1910)",
+            viewModel.buildSelectedShareText(REFERENCE_FORMAT)
+        )
+        assertEquals(
+            viewModel.buildSelectedShareText(REFERENCE_FORMAT),
+            viewModel.buildSelectedShareText(REFERENCE_FORMAT)
+        )
+    }
+
     private class FakeBibleRepository : BibleRepository {
         val chapterVerses = MutableSharedFlow<List<Verse>>(replay = 1)
         var failChapterLoad = false
@@ -361,8 +495,21 @@ class ReadingViewModelTest {
     }
 
     private companion object {
+        const val REFERENCE_FORMAT = "— %1\$s %2\$d:%3\$s (%4\$s)"
+
         fun savedStateHandle() = SavedStateHandle(
             mapOf("bookId" to 1, "chapter" to 1)
+        )
+
+        fun readyBibleRepository(vararg verses: Verse) =
+            FakeBibleRepository().apply { chapterVerses.tryEmit(verses.toList()) }
+
+        fun testVerse(number: Int, text: String = "Texte $number") = Verse(
+            id = 100 + number,
+            bookName = "Genèse",
+            reference = "1:$number",
+            text = text,
+            translation = "Louis Segond 1910"
         )
 
         val TEST_VERSE = Verse(

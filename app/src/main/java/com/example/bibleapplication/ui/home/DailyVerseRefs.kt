@@ -47,11 +47,11 @@ object DailyVerseRefs {
         DailyVerseRef(23, 43, 2),
         DailyVerseRef(23, 55, 8),
         DailyVerseRef(26, 36, 26),
-        DailyVerseRef(26, 37, 23),
-        DailyVerseRef(27, 6, 26),
+        DailyVerseRef(25, 3, 22),
+        DailyVerseRef(34, 1, 7),
         DailyVerseRef(37, 2, 4),
         DailyVerseRef(38, 2, 10),
-        DailyVerseRef(39, 3, 10),
+        DailyVerseRef(33, 6, 8),
         DailyVerseRef(40, 5, 3),
         DailyVerseRef(40, 5, 9),
         DailyVerseRef(40, 7, 7),
@@ -75,7 +75,7 @@ object DailyVerseRefs {
         DailyVerseRef(58, 12, 2),
         DailyVerseRef(59, 1, 17),
         DailyVerseRef(60, 3, 15),
-        DailyVerseRef(61, 1, 19),
+        DailyVerseRef(55, 1, 7),
         DailyVerseRef(65, 1, 2),
         DailyVerseRef(66, 3, 20)
     )

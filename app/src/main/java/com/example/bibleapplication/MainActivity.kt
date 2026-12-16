@@ -14,7 +14,6 @@ import com.example.bibleapplication.ui.navigation.BibleNavHost
 import com.example.bibleapplication.ui.theme.BibleapplicationTheme
 import com.example.bibleapplication.BibleApplication
 import com.example.bibleapplication.data.settings.AppSettings
-import com.example.bibleapplication.data.settings.ThemeMode
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -40,7 +39,10 @@ class MainActivity : ComponentActivity() {
                     BibleNavHost(
                         onShareClick = ::shareVerse,
                         onCopyClick = ::copyVerse,
-                        textScale = settingsState.textScale
+                        textScale = settingsState.textScale,
+                        readingMode = settingsState.readingMode,
+                        onShareTextClick = ::shareText,
+                        onCopyTextClick = ::copyFormattedText
                     )
                 }
             }
@@ -48,17 +50,29 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun shareVerse(verse: Verse) {
+        shareText(verseContent(verse))
+    }
+
+    private fun shareText(text: String) {
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, verseContent(verse))
+            putExtra(Intent.EXTRA_TEXT, text)
         }
         startActivity(Intent.createChooser(sendIntent, getString(R.string.share_title)))
     }
 
     private fun copyVerse(verse: Verse) {
+        copyText(verse.reference, verseContent(verse))
+    }
+
+    private fun copyFormattedText(text: String) {
+        copyText(getString(R.string.action_copy), text)
+    }
+
+    private fun copyText(label: String, text: String) {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(
-            ClipData.newPlainText(verse.reference, verseContent(verse))
+            ClipData.newPlainText(label, text)
         )
         Toast.makeText(this, R.string.copy_confirmation, Toast.LENGTH_SHORT).show()
     }

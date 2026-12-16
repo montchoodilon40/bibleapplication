@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.NavHostController
 import com.example.bibleapplication.model.Verse
+import com.example.bibleapplication.data.settings.ReadingMode
 import com.example.bibleapplication.ui.screens.BooksRoute
 import com.example.bibleapplication.ui.screens.ChaptersRoute
 import com.example.bibleapplication.ui.screens.ReadingRoute
@@ -21,7 +22,10 @@ import com.example.bibleapplication.ui.screens.HomeRoute
 fun BibleNavHost(
     onShareClick: (Verse) -> Unit,
     onCopyClick: (Verse) -> Unit,
-    textScale: Float = 1.0f
+    textScale: Float = 1.0f,
+    readingMode: ReadingMode = ReadingMode.CARDS,
+    onShareTextClick: (String) -> Unit = {},
+    onCopyTextClick: (String) -> Unit = {}
 ) {
     val navController = rememberNavController()
     NavHost(
@@ -200,7 +204,10 @@ fun BibleNavHost(
                 onBackClick = { navController.popBackStack() },
                 onShareClick = onShareClick,
                 onCopyClick = onCopyClick,
-                textScale = textScale
+                textScale = textScale,
+                readingMode = readingMode,
+                onShareTextClick = onShareTextClick,
+                onCopyTextClick = onCopyTextClick
             )
         }
     }

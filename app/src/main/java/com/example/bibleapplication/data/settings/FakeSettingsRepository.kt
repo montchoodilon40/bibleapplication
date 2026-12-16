@@ -20,6 +20,10 @@ class FakeSettingsRepository(
         )
     }
 
+    override suspend fun setReadingMode(readingMode: ReadingMode) {
+        settings.value = settings.value.copy(readingMode = readingMode)
+    }
+
     override suspend fun resetToDefaults() {
         settings.value = AppSettings()
     }

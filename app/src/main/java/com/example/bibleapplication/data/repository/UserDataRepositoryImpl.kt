@@ -37,6 +37,14 @@ class UserDataRepositoryImpl(
         else addBookmark(bookPosition, chapter, verse)
     }
 
+    override suspend fun toggleBookmarks(
+        bookPosition: Int,
+        chapter: Int,
+        verses: Set<Int>
+    ) {
+        bookmarkDao.toggleBookmarks(bookPosition, chapter, verses.sorted())
+    }
+
     override suspend fun clearBookmarks() {
         bookmarkDao.deleteAll()
     }

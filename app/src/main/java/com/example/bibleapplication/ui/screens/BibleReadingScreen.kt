@@ -1,5 +1,6 @@
 package com.example.bibleapplication.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,9 +31,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.CompositionLocalProvider
 import com.example.bibleapplication.R
+import com.example.bibleapplication.data.settings.ReadingMode
 import com.example.bibleapplication.model.Verse
 import com.example.bibleapplication.model.sampleVerses
+import com.example.bibleapplication.ui.components.ContinuousVerseRow
 import com.example.bibleapplication.ui.components.VerseCard
+import com.example.bibleapplication.ui.components.SelectionTopBar
 import com.example.bibleapplication.ui.molecules.ChapterNavigationBar
 import com.example.bibleapplication.ui.navigation.ChapterRef
 import com.example.bibleapplication.ui.theme.BibleapplicationTheme
@@ -56,7 +60,15 @@ fun BibleReadingScreen(
     targetVerseScrollPending: Boolean = false,
     onTargetVerseScrollComplete: () -> Unit = {},
     textScale: Float = 1.0f,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    readingMode: ReadingMode = ReadingMode.CARDS,
+    selectedVerseNumbers: Set<Int> = emptySet(),
+    onVerseLongPress: (Verse) -> Unit = {},
+    onVerseToggle: (Verse) -> Unit = {},
+    onClearSelection: () -> Unit = {},
+    onToggleSelectedBookmarks: () -> Unit = {},
+    onCopySelected: () -> Unit = {},
+    onShareSelected: () -> Unit = {}
 ) {
     val listState = rememberLazyListState()
     var displayedChapter by rememberSaveable { mutableStateOf<String?>(null) }
@@ -74,33 +86,51 @@ fun BibleReadingScreen(
             listState.scrollToItem(0)
         }
     }
+    LaunchedEffect(readingMode, selectedVerseNumbers) {
+        if (readingMode == ReadingMode.CARDS && selectedVerseNumbers.isNotEmpty()) {
+            onClearSelection()
+        }
+    }
+    BackHandler(enabled = selectedVerseNumbers.isNotEmpty() && readingMode == ReadingMode.CONTINUOUS) {
+        onClearSelection()
+    }
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            BibleTopBar(
-                title = {
-                    val firstVerse = verses.firstOrNull()
-                    Text(
-                        text = if (firstVerse == null) {
-                            stringResource(R.string.reading_screen_title)
-                        } else {
-                            stringResource(
-                                R.string.reading_title_format,
-                                firstVerse.bookName,
-                                firstVerse.reference.substringBefore(':')
+            if (readingMode == ReadingMode.CONTINUOUS && selectedVerseNumbers.isNotEmpty()) {
+                SelectionTopBar(
+                    selectedCount = selectedVerseNumbers.size,
+                    onClose = onClearSelection,
+                    onFavorite = onToggleSelectedBookmarks,
+                    onCopy = onCopySelected,
+                    onShare = onShareSelected
+                )
+            } else {
+                BibleTopBar(
+                    title = {
+                        val firstVerse = verses.firstOrNull()
+                        Text(
+                            text = if (firstVerse == null) {
+                                stringResource(R.string.reading_screen_title)
+                            } else {
+                                stringResource(
+                                    R.string.reading_title_format,
+                                    firstVerse.bookName,
+                                    firstVerse.reference.substringBefore(':')
+                                )
+                            }
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBackClick) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.navigate_back)
                             )
                         }
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.navigate_back)
-                        )
                     }
-                }
-            )
+                )
+            }
         },
         bottomBar = {
             ChapterNavigationBar(
@@ -119,24 +149,48 @@ fun BibleReadingScreen(
                 fontScale = LocalDensity.current.fontScale * textScale
             )
         ) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(verses, key = { verse -> verse.id }) { verse ->
-                VerseCard(
-                    verse = verse,
-                    isBookmarked = verse.verse in bookmarkedIds,
-                    highlighted = targetVerse == verse.reference.substringAfter(':').toIntOrNull(),
-                    onBookmarkClick = { onBookmarkClick(verse) },
-                    onShareClick = { onShareClick(verse) },
-                    onCopyClick = { onCopyClick(verse) }
-                )
-            }
+            if (readingMode == ReadingMode.CARDS) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(verses, key = { verse -> verse.id }) { verse ->
+                        VerseCard(
+                            verse = verse,
+                            isBookmarked = verse.verse in bookmarkedIds,
+                            highlighted = targetVerse == verse.reference.substringAfter(':').toIntOrNull(),
+                            onBookmarkClick = { onBookmarkClick(verse) },
+                            onShareClick = { onShareClick(verse) },
+                            onCopyClick = { onCopyClick(verse) }
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    items(verses, key = { verse -> verse.verse }) { verse ->
+                        ContinuousVerseRow(
+                            verse = verse,
+                            isBookmarked = verse.verse in bookmarkedIds,
+                            isHighlighted = targetVerse == verse.verse,
+                            isSelected = verse.verse in selectedVerseNumbers,
+                            onClick = {
+                                if (selectedVerseNumbers.isNotEmpty()) onVerseToggle(verse)
+                            },
+                            onLongClick = { onVerseLongPress(verse) }
+                        )
+                    }
+                }
             }
         }
     }
